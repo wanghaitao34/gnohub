@@ -15,26 +15,22 @@ jobs:
     strategy:
       matrix:
         region: [global]
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: gnohub
-          POSTGRES_PASSWORD: gnohub
-          POSTGRES_DB: gnohub
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U gnohub"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       REGION: ${{ matrix.region }}
       DATABASE_URL: postgres://gnohub:gnohub@localhost:5432/gnohub
+      # Local auth server from compose.yaml; the keys are signed with its development-only secret.
+      SUPABASE_AUTH_URL: http://localhost:9999
+      MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - name: Start PostgreSQL, auth server and Mailpit
+        run: docker compose up -d --wait
+      - name: Load development auth keys
+        run: grep -E '^SUPABASE_(PUBLISHABLE|SECRET)_KEY=' .env.example >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck

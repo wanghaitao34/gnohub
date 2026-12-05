@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Suspense } from "react";
 import { LocaleSwitcher } from "./locale-switcher";
+import { UserNav } from "./user-nav";
 
 export function SiteHeader() {
   const t = useTranslations("Header");
@@ -14,6 +16,9 @@ export function SiteHeader() {
         <nav className="ml-auto flex items-center gap-1 text-sm font-medium whitespace-nowrap">
           <Link href="/courses" className="hover:bg-soft rounded-lg px-3 py-2 dark:hover:bg-white/5">{t("courses")}</Link>
           <span className="text-mute hidden px-3 py-2 sm:inline">{t("myLearning")}</span>
+          <Suspense fallback={<span className="inline-block w-16" />}>
+            <UserNav />
+          </Suspense>
         </nav>
         <LocaleSwitcher />
       </div>

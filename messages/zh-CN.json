@@ -6,7 +6,9 @@
   "Header": {
     "home": "GnoHub 首页",
     "courses": "全部课程",
-    "myLearning": "我的学习"
+    "myLearning": "我的学习",
+    "signIn": "登录",
+    "account": "账户"
   },
   "Home": {
     "headline": "创造更多，成就更多",
@@ -77,5 +79,61 @@
     "title": "页面不存在",
     "body": "这个页面不存在，或已经下线。",
     "cta": "浏览课程"
+  },
+  "SignIn": {
+    "title": "登录或注册",
+    "lead": "我们会给你的邮箱发送一次性验证码，无需密码。",
+    "email": "邮箱",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "发送验证码",
+    "sending": "发送中…",
+    "codeSent": "验证码已发送到 {email}，可能需要一分钟左右才能收到。",
+    "code": "邮件中的验证码",
+    "verify": "登录",
+    "verifying": "登录中…",
+    "changeEmail": "换一个邮箱",
+    "resend": "重新发送验证码",
+    "errors": {
+      "invalid-email": "请输入有效的邮箱地址。",
+      "invalid-code": "验证码不正确或已过期，请查看最新一封邮件，或重新发送。",
+      "rate-limited": "尝试次数过多，请稍等一分钟再试。",
+      "unavailable": "登录服务暂时不可用，请稍后再试。"
+    }
+  },
+  "Account": {
+    "title": "账户",
+    "signedInAs": "当前登录：{email}",
+    "loading": "加载中…",
+    "profile": "个人资料",
+    "displayName": "名字",
+    "displayNameHint": "我们称呼你时使用，可不填。",
+    "language": "界面语言",
+    "languageHint": "菜单和页面使用的语言。课程本身的授课语言不受影响。",
+    "market": "购买地区",
+    "marketHint": "决定你看到的价格和币种，和界面语言相互独立。",
+    "markets": {
+      "US": "美国（美元）",
+      "CN": "中国大陆（人民币）",
+      "HK": "中国香港（港币）",
+      "TW": "中国台湾（新台币）",
+      "JP": "日本（日元）",
+      "SG": "新加坡（新加坡元）",
+      "INTL": "国际（美元）"
+    },
+    "save": "保存修改",
+    "saving": "保存中…",
+    "saved": "已保存。",
+    "signOut": "退出登录",
+    "danger": "注销账户",
+    "dangerLead": "注销会永久删除你的账户和随账户保存的个人信息，无法恢复。",
+    "confirm": "我已了解，账户将被永久删除。",
+    "delete": "注销我的账户",
+    "deleting": "注销中…",
+    "errors": {
+      "invalid-locale": "请从列表中选择语言。",
+      "invalid-market": "请从列表中选择地区。",
+      "display-name-too-long": "名字不能超过 60 个字符。",
+      "unconfirmed": "请先勾选确认。"
+    }
   }
 }
