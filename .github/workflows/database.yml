@@ -1,0 +1,27 @@
+# Manually apply migrations (and optionally load the SAMPLE catalog) on a hosted database.
+# Uses the DATABASE_URL repository secret; the connection string never appears in logs.
+name: Database
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Replace the catalog with sample courses (development / preview databases only)"
+        type: boolean
+        default: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - if: ${{ inputs.seed }}
+        run: npm run db:seed

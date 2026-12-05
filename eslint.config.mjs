@@ -9,7 +9,7 @@ const eslintConfig = defineConfig([
     // UI copy lives in messages/*.json. Block hardcoded text in JSX so every string goes through next-intl.
     files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
     rules: {
-      "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
+      "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true, allowedStrings: ["/", "·"] }],
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),

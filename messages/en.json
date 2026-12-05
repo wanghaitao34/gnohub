@@ -10,8 +10,10 @@
   },
   "Home": {
     "headline": "Create more. Achieve more.",
-    "lead": "Practical, high-quality courses you can watch anytime. Our full catalog is on its way.",
-    "status": "Coming soon"
+    "lead": "Practical, high-quality courses from people who do the work. Learn at your own pace, on any device.",
+    "browse": "Browse all courses",
+    "featured": "Featured courses",
+    "categories": "Explore by topic"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -24,5 +26,56 @@
   },
   "Footer": {
     "copyright": "© {year} GnoHub. All rights reserved."
+  },
+  "Common": {
+    "duration": "{hours, plural, =0 {} other {#h }}{minutes}m",
+    "free": "Free",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}"
+  },
+  "Category": {
+    "all": "All",
+    "ai": "AI",
+    "programming": "Programming",
+    "design-product": "Design & product",
+    "growth": "Growth"
+  },
+  "Level": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "Catalog": {
+    "title": "All courses",
+    "searchLabel": "Search courses",
+    "searchPlaceholder": "Search by course, topic or instructor",
+    "searchButton": "Search",
+    "results": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
+    "empty": "No courses match. Try another word or category.",
+    "clear": "Clear filters",
+    "loading": "Loading courses…",
+    "resultsWithQuery": "{count, plural, =0 {No courses} one {# course} other {# courses}} for “{query}”"
+  },
+  "Course": {
+    "taughtIn": "Taught in {language}",
+    "instructor": "Instructor",
+    "outcomes": "What you’ll learn",
+    "syllabus": "Syllabus",
+    "preview": "Preview",
+    "locked": "Locked",
+    "includes": "This course includes",
+    "includeVideos": "{count, plural, one {# video lesson} other {# video lessons}}, {duration}",
+    "includeLifetime": "Lifetime access",
+    "includeDevices": "Watch on phone and computer",
+    "includeProgress": "Progress saved automatically",
+    "buy": "Enrol",
+    "buySoon": "Purchasing opens soon",
+    "related": "Related courses",
+    "back": "All courses",
+    "chapterTitle": "Chapter {number} · {title}"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "This page doesn’t exist or is no longer available.",
+    "cta": "Browse courses"
   }
 }

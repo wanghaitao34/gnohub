@@ -24,6 +24,10 @@ src/app/[locale]/    Next.js routes
 src/components/      Shared UI
 src/config/          Region configuration
 src/core/            Business logic and vendor-neutral provider interfaces
+src/db/              Drizzle schema and database client
+src/server/          Server-only, cached data access for pages
+drizzle/             SQL migrations
+scripts/             migrate and seed scripts
 src/i18n/            next-intl routing and request config
 src/proxy.ts         Locale negotiation (Next.js 16 proxy, formerly middleware)
 e2e/                 Playwright tests
@@ -32,10 +36,19 @@ e2e/                 Playwright tests
 ## Develop
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local   # set DATABASE_URL
 npm install
-npm run dev            # http://localhost:3000
+npm run db:migrate
+npm run db:seed              # sample catalog, development only
+npm run dev                  # http://localhost:3000
 ```
+
+Schema changes: edit `src/db/schema.ts`, then `npm run db:generate` to write a migration into `drizzle/`. Commit both.
+
+## Deploy
+
+Vercel runs `npm run vercel-build` (migrate, then build). Set `REGION` and `DATABASE_URL` in the project's environment variables.
+The **Database** workflow (Actions tab, run manually) applies migrations to the database in the `DATABASE_URL` repository secret, and can load the sample catalog.
 
 Before opening a pull request:
 

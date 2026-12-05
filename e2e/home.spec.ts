@@ -5,10 +5,11 @@ test("redirects the root to a locale", async ({ page }) => {
   await expect(page).toHaveURL(/\/(en|zh-CN)$/);
 });
 
-test("shows the English home page", async ({ page }) => {
+test("home page shows the brand line and featured courses", async ({ page }) => {
   await page.goto("/en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Create more. Achieve more.");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: /AI Prompting in Practice/ })).toBeVisible();
 });
 
 test("switches the interface language without changing the page", async ({ page }) => {
