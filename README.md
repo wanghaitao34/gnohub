@@ -31,13 +31,13 @@ scripts/             migrate and seed scripts
 src/i18n/            next-intl routing and request config
 src/proxy.ts         Locale negotiation and session renewal (Next.js 16 proxy, formerly middleware)
 e2e/                 Playwright tests
-compose.yaml, dev/   Local PostgreSQL, auth server and Mailpit (development and CI only)
+compose.yaml, dev/   Local PostgreSQL, auth server, Mailpit and stripe-mock (development and CI only)
 ```
 
 ## Develop
 
 ```bash
-docker compose up -d --wait  # PostgreSQL, auth server, Mailpit (sign-in emails: http://localhost:8025)
+docker compose up -d --wait  # PostgreSQL, auth server, Mailpit (sign-in emails: http://localhost:8025), stripe-mock
 cp .env.example .env.local   # works as is with the services above
 npm install
 npm run db:migrate
@@ -50,7 +50,13 @@ Schema changes: edit `src/db/schema.ts`, then `npm run db:generate` to write a m
 ## Deploy
 
 Vercel runs `npm run vercel-build` (migrate, then build). Set these in the project's environment variables:
-`REGION`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (server only).
+`REGION`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
+`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (the last three are server only).
+
+Stripe for gnohub.com: add a webhook endpoint `https://<site>/api/webhooks/stripe` for the events
+`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
+`checkout.session.expired` and `charge.refunded`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+Access to a course is granted only by that verified webhook, never by the return from checkout.
 
 Supabase Auth settings for gnohub.com:
 - Sign-in is by one-time email code. In Authentication → Email Templates, make the **Magic Link** and

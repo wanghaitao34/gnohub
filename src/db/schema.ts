@@ -27,6 +27,9 @@ export const courseStatus = pgEnum("course_status", ["draft", "published"]);
 export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "advanced"]);
 export const courseCategory = pgEnum("course_category", ["ai", "programming", "design-product", "growth"]);
 export const productType = pgEnum("product_type", ["course", "bundle"]);
+export const orderStatus = pgEnum("order_status", ["pending", "paid", "failed", "refunded"]);
+export const paymentEventType = pgEnum("payment_event_type", ["payment.succeeded", "payment.failed", "payment.refunded"]);
+export const enrollmentSource = pgEnum("enrollment_source", ["purchase", "free"]);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -182,3 +185,73 @@ export const users = pgTable("users", {
   market: text("market").notNull(),
   ...timestamps,
 }).enableRLS();
+
+/**
+ * A purchase of one product at the price and currency of the buyer's market,
+ * copied at order time so later price changes never alter it. Orders are
+ * financial records: deleting an account detaches them (user_id becomes null)
+ * instead of deleting them.
+ */
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "restrict" }),
+    priceId: uuid("price_id")
+      .notNull()
+      .references(() => prices.id, { onDelete: "restrict" }),
+    market: text("market").notNull(),
+    currency: text("currency").notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    status: orderStatus("status").notNull().default("pending"),
+    /** Payment provider (e.g. stripe) and its id for the checkout attempt. */
+    provider: text("provider").notNull(),
+    providerPaymentId: text("provider_payment_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("orders_user").on(t.userId)],
+).enableRLS();
+
+/**
+ * Verified payment provider events, one row per provider event id. The unique
+ * key makes webhook handling idempotent: a redelivered event is recorded once.
+ */
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    providerEventId: text("provider_event_id").notNull(),
+    type: paymentEventType("type").notNull(),
+    currency: text("currency").notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("payments_provider_event").on(t.provider, t.providerEventId)],
+).enableRLS();
+
+/** Access: which user may study which course, and why. Removed with the account. */
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    source: enrollmentSource("source").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** Set when access is withdrawn, e.g. after a refund. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.courseId] })],
+).enableRLS();

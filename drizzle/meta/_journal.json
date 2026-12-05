@@ -15,6 +15,13 @@
       "when": 1796465630416,
       "tag": "0001_accounts_and_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796466157913,
+      "tag": "0002_orders_payments_enrollments",
+      "breakpoints": true
     }
   ]
 }

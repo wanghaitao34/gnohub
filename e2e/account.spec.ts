@@ -1,40 +1,11 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { mailpit, signIn } from "./helpers";
 
 /**
  * Sign-in, preferences and account deletion against a real auth server.
  * Needs a local GoTrue that sends mail to Mailpit (see CI); skipped without MAILPIT_URL.
  */
-const mailpit = process.env.MAILPIT_URL;
 test.skip(!mailpit, "MAILPIT_URL is not set");
-
-async function latestCode(email: string): Promise<string> {
-  for (let i = 0; i < 30; i++) {
-    const res = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
-    const { messages } = (await res.json()) as { messages: { ID: string }[] };
-    if (messages.length) {
-      const msg = (await (await fetch(`${mailpit}/api/v1/message/${messages[0].ID}`)).json()) as { Text: string };
-      const code = msg.Text.match(/code:?\s*(\d{6,10})/i)?.[1];
-      if (code) return code;
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`No sign-in code arrived for ${email}`);
-}
-
-const copy = {
-  en: { email: "Email", send: "Send code", sent: "We sent a code to", code: "Code from the email", submit: "Sign in" },
-  "zh-CN": { email: "邮箱", send: "发送验证码", sent: "验证码已发送到", code: "邮件中的验证码", submit: "登录" },
-};
-
-async function signIn(page: Page, email: string, locale: keyof typeof copy) {
-  const c = copy[locale];
-  await page.goto(`/${locale}/sign-in`);
-  await page.getByLabel(c.email).fill(email);
-  await page.getByRole("button", { name: c.send }).click();
-  await expect(page.getByText(`${c.sent} ${email}`)).toBeVisible();
-  await page.getByLabel(c.code).fill(await latestCode(email));
-  await page.getByRole("main").getByRole("button", { name: c.submit, exact: true }).click();
-}
 
 test("rejects a wrong code and an invalid email", async ({ page }) => {
   await page.goto("/en/sign-in");

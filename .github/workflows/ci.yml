@@ -29,8 +29,8 @@ jobs:
           cache: npm
       - name: Start PostgreSQL, auth server and Mailpit
         run: docker compose up -d --wait
-      - name: Load development auth keys
-        run: grep -E '^SUPABASE_(PUBLISHABLE|SECRET)_KEY=' .env.example >> "$GITHUB_ENV"
+      - name: Load development auth and Stripe test settings
+        run: grep -E '^(SUPABASE_(PUBLISHABLE|SECRET)_KEY|STRIPE_[A-Z_]+)=' .env.example >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
