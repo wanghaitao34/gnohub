@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* GnoHub design tokens. Brand ink comes from the wordmark (#1A1C20). */
+@theme {
+  --color-ink: #1a1c20;
+  --color-paper: #ffffff;
+  --color-mute: #5b606b;
+  --color-line: #e5e6ea;
+  --color-soft: #f4f5f7;
+  --color-accent: #3d5afe;
+  --color-highlight: #ff6a4d;
+  --font-sans: var(--font-geist-sans), var(--font-noto-sc), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light dark;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111215;
+      color: #f1f2f4;
+    }
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+    outline-offset: 2px;
+  }
 }
