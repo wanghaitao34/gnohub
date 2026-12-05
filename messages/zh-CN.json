@@ -10,8 +10,10 @@
   },
   "Home": {
     "headline": "创造更多，成就更多",
-    "lead": "实用、高质量的在线课程，随时随地学习。完整的课程目录即将上线。",
-    "status": "即将上线"
+    "lead": "来自一线实践者的高质量实用课程，按自己的节奏，在任何设备上学习。",
+    "browse": "浏览全部课程",
+    "featured": "精选课程",
+    "categories": "按主题探索"
   },
   "LocaleSwitcher": {
     "label": "语言",
@@ -24,5 +26,56 @@
   },
   "Footer": {
     "copyright": "© {year} GnoHub 保留所有权利。"
+  },
+  "Common": {
+    "duration": "{hours, plural, =0 {} other {# 小时 }}{minutes} 分钟",
+    "free": "免费",
+    "lessons": "{count} 课时"
+  },
+  "Category": {
+    "all": "全部",
+    "ai": "人工智能",
+    "programming": "编程开发",
+    "design-product": "设计与产品",
+    "growth": "个人成长"
+  },
+  "Level": {
+    "beginner": "入门",
+    "intermediate": "进阶",
+    "advanced": "高级"
+  },
+  "Catalog": {
+    "title": "全部课程",
+    "searchLabel": "搜索课程",
+    "searchPlaceholder": "搜索课程、主题或讲师",
+    "searchButton": "搜索",
+    "results": "{count, plural, =0 {没有课程} other {# 门课程}}",
+    "empty": "没有找到相关课程，换个关键词或分类试试。",
+    "clear": "清除筛选",
+    "loading": "正在加载课程…",
+    "resultsWithQuery": "“{query}”：{count, plural, =0 {没有课程} other {# 门课程}}"
+  },
+  "Course": {
+    "taughtIn": "授课语言：{language}",
+    "instructor": "讲师",
+    "outcomes": "你将学到",
+    "syllabus": "课程大纲",
+    "preview": "试看",
+    "locked": "未解锁",
+    "includes": "课程包含",
+    "includeVideos": "{count} 节视频课，{duration}",
+    "includeLifetime": "购买后永久回看",
+    "includeDevices": "手机、电脑都能学",
+    "includeProgress": "学习进度自动保存",
+    "buy": "加入学习",
+    "buySoon": "购买功能即将开放",
+    "related": "相关课程",
+    "back": "全部课程",
+    "chapterTitle": "第 {number} 章 · {title}"
+  },
+  "NotFound": {
+    "title": "页面不存在",
+    "body": "这个页面不存在，或已经下线。",
+    "cta": "浏览课程"
   }
 }
