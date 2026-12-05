@@ -18,7 +18,7 @@ describe.skipIf(!url)("catalog queries", () => {
   it("lists published courses with the market's price and currency", async () => {
     const intl = await listCourses(db, { locale: "en", market: "INTL" });
     const hk = await listCourses(db, { locale: "en", market: "HK" });
-    expect(intl.length).toBe(8);
+    expect(intl.length).toBe(9);
     expect(intl.every((c) => c.price.currency === "USD")).toBe(true);
     expect(hk.every((c) => c.price.currency === "HKD")).toBe(true);
   });
@@ -47,7 +47,7 @@ describe.skipIf(!url)("catalog queries", () => {
     const growth = await listCourses(db, { locale: "en", market: "INTL", category: "growth" });
     expect(growth.every((c) => c.category === "growth")).toBe(true);
     const featured = await listCourses(db, { locale: "en", market: "INTL", featuredOnly: true });
-    expect(featured.length).toBe(3);
+    expect(featured.length).toBe(4);
   });
 
   it("loads a course outline in order with lesson totals", async () => {
@@ -57,6 +57,13 @@ describe.skipIf(!url)("catalog queries", () => {
     const lessons = course?.chapters.flatMap((c) => c.lessons) ?? [];
     expect(course?.lessonCount).toBe(lessons.length);
     expect(course?.durationSeconds).toBe(lessons.reduce((a, l) => a + l.durationSeconds, 0));
+  });
+
+  it("loads the AI literacy course with its five chapters and 17 lessons", async () => {
+    const course = await getCourseBySlug(db, "ai-literacy", { locale: "zh-CN", market: "INTL" });
+    expect(course?.title).toBe("AI 素养课");
+    expect(course?.chapters.map((c) => c.title)).toEqual(["开场", "AI 基本概念", "AI 智能体", "实践与未来工作", "结语"]);
+    expect(course?.lessonCount).toBe(17);
   });
 
   it("returns null for unknown slugs", async () => {
