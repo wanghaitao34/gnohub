@@ -5,6 +5,19 @@ export interface AuthUser {
   phone: string | null;
 }
 
+export type AuthErrorCode = "rate-limited" | "invalid-code" | "unavailable";
+
+/** Failures callers can explain to the user. Anything else is a bug and is thrown as is. */
+export class AuthError extends Error {
+  constructor(
+    readonly code: AuthErrorCode,
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = "AuthError";
+  }
+}
+
 export interface AuthProvider {
   /** Send a one-time sign-in code to an email address (or phone number where the region supports it). */
   sendSignInCode(destination: { email: string } | { phone: string }): Promise<void>;

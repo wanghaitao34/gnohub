@@ -17,6 +17,10 @@ import { sql } from "drizzle-orm";
  * (enrollments, later) are modelled separately so bundles, subscriptions and
  * team licences can be added without touching course content.
  * Display text lives in *_translations tables, one row per interface locale.
+ *
+ * Every table enables row level security with no policies: on Supabase this keeps
+ * the public Data API (anon / authenticated roles) from reading or writing them.
+ * The app connects as the database owner on the server, which RLS does not restrict.
  */
 
 export const courseStatus = pgEnum("course_status", ["draft", "published"]);
@@ -43,7 +47,7 @@ export const courses = pgTable("courses", {
   featured: boolean("featured").notNull().default(false),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   ...timestamps,
-});
+}).enableRLS();
 
 export const courseTranslations = pgTable(
   "course_translations",
@@ -61,7 +65,7 @@ export const courseTranslations = pgTable(
     ...timestamps,
   },
   (t) => [primaryKey({ columns: [t.courseId, t.locale] })],
-);
+).enableRLS();
 
 export const chapters = pgTable(
   "chapters",
@@ -74,7 +78,7 @@ export const chapters = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("chapters_course_position").on(t.courseId, t.position)],
-);
+).enableRLS();
 
 export const chapterTranslations = pgTable(
   "chapter_translations",
@@ -86,7 +90,7 @@ export const chapterTranslations = pgTable(
     title: text("title").notNull(),
   },
   (t) => [primaryKey({ columns: [t.chapterId, t.locale] })],
-);
+).enableRLS();
 
 export const lessons = pgTable(
   "lessons",
@@ -102,7 +106,7 @@ export const lessons = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("lessons_chapter_position").on(t.chapterId, t.position)],
-);
+).enableRLS();
 
 export const lessonTranslations = pgTable(
   "lesson_translations",
@@ -114,14 +118,14 @@ export const lessonTranslations = pgTable(
     title: text("title").notNull(),
   },
   (t) => [primaryKey({ columns: [t.lessonId, t.locale] })],
-);
+).enableRLS();
 
 export const products = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
   type: productType("type").notNull(),
   active: boolean("active").notNull().default(true),
   ...timestamps,
-});
+}).enableRLS();
 
 export const productItems = pgTable(
   "product_items",
@@ -134,7 +138,7 @@ export const productItems = pgTable(
       .references(() => courses.id, { onDelete: "restrict" }),
   },
   (t) => [primaryKey({ columns: [t.productId, t.courseId] }), index("product_items_course").on(t.courseId)],
-);
+).enableRLS();
 
 /**
  * One active price per product and market. A course is listed in a market only
@@ -161,4 +165,20 @@ export const prices = pgTable(
       .on(t.productId, t.market)
       .where(sql`${t.active}`),
   ],
-);
+).enableRLS();
+
+/**
+ * A person with an account in this region's deployment. The id is the identity
+ * provider's user id; credentials never live here. Personal data stays in the
+ * region's own database and is removed when the account is deleted.
+ * Interface locale and market are separate preferences: neither implies the other.
+ */
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey(),
+  email: text("email"),
+  phone: text("phone"),
+  displayName: text("display_name"),
+  locale: text("locale").notNull(),
+  market: text("market").notNull(),
+  ...timestamps,
+}).enableRLS();

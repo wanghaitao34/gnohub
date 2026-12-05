@@ -6,7 +6,9 @@
   "Header": {
     "home": "GnoHub home",
     "courses": "Courses",
-    "myLearning": "My learning"
+    "myLearning": "My learning",
+    "signIn": "Sign in",
+    "account": "Account"
   },
   "Home": {
     "headline": "Create more. Achieve more.",
@@ -77,5 +79,61 @@
     "title": "Page not found",
     "body": "This page doesn’t exist or is no longer available.",
     "cta": "Browse courses"
+  },
+  "SignIn": {
+    "title": "Sign in or create an account",
+    "lead": "We'll email you a one-time code. No password needed.",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "codeSent": "We sent a code to {email}. It may take a minute to arrive.",
+    "code": "Code from the email",
+    "verify": "Sign in",
+    "verifying": "Signing in…",
+    "changeEmail": "Use a different email",
+    "resend": "Send a new code",
+    "errors": {
+      "invalid-email": "Enter a valid email address.",
+      "invalid-code": "That code is wrong or has expired. Check the latest email or send a new code.",
+      "rate-limited": "Too many attempts. Please wait a minute and try again.",
+      "unavailable": "Sign-in is temporarily unavailable. Please try again shortly."
+    }
+  },
+  "Account": {
+    "title": "Account",
+    "signedInAs": "Signed in as {email}",
+    "loading": "Loading…",
+    "profile": "Profile",
+    "displayName": "Name",
+    "displayNameHint": "What we call you. Optional.",
+    "language": "Interface language",
+    "languageHint": "The language of menus and pages. Courses keep their own teaching language.",
+    "market": "Market",
+    "marketHint": "Decides the prices and currency you see. It is separate from your language.",
+    "markets": {
+      "US": "United States (USD)",
+      "CN": "Mainland China (CNY)",
+      "HK": "Hong Kong (HKD)",
+      "TW": "Taiwan (TWD)",
+      "JP": "Japan (JPY)",
+      "SG": "Singapore (SGD)",
+      "INTL": "International (USD)"
+    },
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "signOut": "Sign out",
+    "danger": "Delete account",
+    "dangerLead": "This permanently deletes your account and the personal data stored with it. It cannot be undone.",
+    "confirm": "I understand that my account will be permanently deleted.",
+    "delete": "Delete my account",
+    "deleting": "Deleting…",
+    "errors": {
+      "invalid-locale": "Choose a language from the list.",
+      "invalid-market": "Choose a market from the list.",
+      "display-name-too-long": "Use 60 characters or fewer.",
+      "unconfirmed": "Tick the box to confirm."
+    }
   }
 }

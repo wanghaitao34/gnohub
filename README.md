@@ -25,18 +25,20 @@ src/components/      Shared UI
 src/config/          Region configuration
 src/core/            Business logic and vendor-neutral provider interfaces
 src/db/              Drizzle schema and database client
-src/server/          Server-only, cached data access for pages
+src/server/          Server-only code: cached data access, auth session, Server Actions
 drizzle/             SQL migrations
 scripts/             migrate and seed scripts
 src/i18n/            next-intl routing and request config
-src/proxy.ts         Locale negotiation (Next.js 16 proxy, formerly middleware)
+src/proxy.ts         Locale negotiation and session renewal (Next.js 16 proxy, formerly middleware)
 e2e/                 Playwright tests
+compose.yaml, dev/   Local PostgreSQL, auth server and Mailpit (development and CI only)
 ```
 
 ## Develop
 
 ```bash
-cp .env.example .env.local   # set DATABASE_URL
+docker compose up -d --wait  # PostgreSQL, auth server, Mailpit (sign-in emails: http://localhost:8025)
+cp .env.example .env.local   # works as is with the services above
 npm install
 npm run db:migrate
 npm run db:seed              # sample catalog, development only
@@ -47,7 +49,15 @@ Schema changes: edit `src/db/schema.ts`, then `npm run db:generate` to write a m
 
 ## Deploy
 
-Vercel runs `npm run vercel-build` (migrate, then build). Set `REGION` and `DATABASE_URL` in the project's environment variables.
+Vercel runs `npm run vercel-build` (migrate, then build). Set these in the project's environment variables:
+`REGION`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (server only).
+
+Supabase Auth settings for gnohub.com:
+- Sign-in is by one-time email code. In Authentication → Email Templates, make the **Magic Link** and
+  **Confirm signup** templates show the code with `{{ .Token }}`.
+- Set the Site URL to the site's origin, and use a real SMTP sender before launch (the built-in one is rate limited).
+- Every table has row level security on with no policies, so the public Data API cannot read them.
+  The app reads the database from the server only.
 The **Database** workflow (Actions tab, run manually) applies migrations to the database in the `DATABASE_URL` repository secret, and can load the sample catalog.
 
 Before opening a pull request:
