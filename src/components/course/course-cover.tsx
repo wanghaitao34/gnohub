@@ -28,7 +28,7 @@ export function CourseCover({ slug, category, className = "" }: { slug: string; 
         ))}
       {variant === 1 &&
         [0, 1, 2, 3, 4, 5, 6].map((i) => {
-          const bar = (((h >> i) % 5) + 1) * 22;
+          const bar = (((h >>> i) % 5) + 1) * 22;
           return <rect key={i} x={170 + i * 20} y={156 - bar} width="12" height={bar} rx="3" fill={ink} fillOpacity={0.16 + 0.1 * (i % 3)} />;
         })}
       {variant === 2 &&
