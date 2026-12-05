@@ -20,7 +20,10 @@ export function SiteHeader() {
             <UserNav />
           </Suspense>
         </nav>
-        <LocaleSwitcher />
+        {/* The switcher reads the current path, which per-request routes only know at request time. */}
+        <Suspense fallback={<span className="border-line inline-block h-11 w-28 rounded-lg border" />}>
+          <LocaleSwitcher />
+        </Suspense>
       </div>
     </header>
   );

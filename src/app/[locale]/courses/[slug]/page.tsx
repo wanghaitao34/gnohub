@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CourseGrid } from "@/components/course/course-card";
 import { CourseCover } from "@/components/course/course-cover";
-import { PriceTag } from "@/components/course/price-tag";
-import { buttonClasses } from "@/components/ui/button";
+import { PurchaseBox, PurchaseBoxFallback } from "@/components/course/purchase-box";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCourse, listCourses } from "@/server/catalog";
@@ -41,14 +41,10 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const isFree = course.price.amountMinor === 0;
   const others = related.filter((c) => c.id !== course.id).slice(0, 3);
 
-  const buyBox = (
-    <div className="grid gap-3">
-      <PriceTag price={course.price} size="lg" />
-      <button type="button" disabled className={buttonClasses("primary", "w-full")}>
-        {t("buy")}
-      </button>
-      {!isFree ? <p className="text-mute text-sm">{t("buySoon")}</p> : null}
-    </div>
+  const purchase = (layout: "panel" | "bar") => (
+    <Suspense fallback={<PurchaseBoxFallback price={course.price} layout={layout} />}>
+      <PurchaseBox courseId={course.id} slug={course.slug} layout={layout} />
+    </Suspense>
   );
 
   return (
@@ -85,7 +81,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
           <aside className="border-line bg-paper hidden self-start overflow-hidden rounded-2xl border lg:block dark:bg-[#17191d]">
             <CourseCover slug={course.slug} category={course.category} />
             <div className="grid gap-4 p-5">
-              {buyBox}
+              {purchase("panel")}
               <div>
                 <p className="mb-2 text-sm font-semibold">{t("includes")}</p>
                 <ul className="text-mute grid gap-1 text-sm">
@@ -147,10 +143,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
 
       {/* Phone and tablet: price and action stay in reach at the bottom. */}
       <div className="border-line bg-paper fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t px-4 py-3 lg:hidden dark:bg-[#17191d]">
-        <PriceTag price={course.price} />
-        <button type="button" disabled className={buttonClasses("primary")}>
-          {t("buy")}
-        </button>
+        {purchase("bar")}
       </div>
     </>
   );

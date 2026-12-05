@@ -18,6 +18,9 @@ const client = postgres(url, { max: 1, prepare: false });
 const db = drizzle(client);
 
 await db.transaction(async (tx) => {
+  // Development data only: test orders reference prices and products.
+  await tx.delete(s.payments);
+  await tx.delete(s.orders);
   await tx.delete(s.prices);
   await tx.delete(s.productItems);
   await tx.delete(s.products);

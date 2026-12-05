@@ -69,11 +69,18 @@
     "includeLifetime": "Lifetime access",
     "includeDevices": "Watch on phone and computer",
     "includeProgress": "Progress saved automatically",
-    "buy": "Enrol",
-    "buySoon": "Purchasing opens soon",
+    "buy": "Buy course",
     "related": "Related courses",
     "back": "All courses",
-    "chapterTitle": "Chapter {number} · {title}"
+    "chapterTitle": "Chapter {number} · {title}",
+    "joinFree": "Join for free",
+    "redirecting": "Opening checkout…",
+    "owned": "You have this course",
+    "startLearning": "Start learning",
+    "learningSoon": "Video playback is coming soon.",
+    "notInMarket": "This course isn’t sold in your market yet.",
+    "paymentUnavailable": "Checkout isn’t available right now. Please try again shortly.",
+    "securePayment": "Secure payment by Stripe. You’ll return here after paying."
   },
   "NotFound": {
     "title": "Page not found",
@@ -135,5 +142,18 @@
       "display-name-too-long": "Use 60 characters or fewer.",
       "unconfirmed": "Tick the box to confirm."
     }
+  },
+  "Checkout": {
+    "title": "Your order",
+    "pendingTitle": "Confirming your payment…",
+    "pending": "This usually takes a few seconds. You can leave this page; access is added as soon as the payment is confirmed.",
+    "paidTitle": "You’re enrolled",
+    "paid": "Payment received: {amount}. The course is now in your account.",
+    "failedTitle": "Payment didn’t go through",
+    "failed": "You weren’t charged. You can try again from the course page.",
+    "refundedTitle": "Order refunded",
+    "refunded": "This order was refunded and access to the course has ended.",
+    "toCourse": "Go to the course",
+    "notFound": "We couldn’t find this order."
   }
 }

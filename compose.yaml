@@ -1,5 +1,6 @@
-# Local development and CI services: PostgreSQL, the Supabase auth server (GoTrue)
-# and Mailpit, which catches sign-in emails (http://localhost:8025).
+# Local development and CI services: PostgreSQL, the Supabase auth server (GoTrue),
+# Mailpit, which catches sign-in emails (http://localhost:8025), and stripe-mock,
+# which answers Stripe API calls without a Stripe account.
 # Not used in production, where Supabase provides the database and auth.
 #   docker compose up -d --wait
 services:
@@ -51,3 +52,7 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:9999/health"]
       interval: 2s
       retries: 30
+
+  stripe:
+    image: stripe/stripe-mock:v0.197.0
+    ports: ["12111:12111"]
