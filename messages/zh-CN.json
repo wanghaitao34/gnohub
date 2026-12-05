@@ -1,0 +1,28 @@
+{
+  "Metadata": {
+    "title": "GnoHub — 创造更多，成就更多",
+    "description": "GnoHub 是一家 AI 原生知识媒体公司，提供高质量的在线课程。"
+  },
+  "Header": {
+    "home": "GnoHub 首页",
+    "courses": "全部课程",
+    "myLearning": "我的学习"
+  },
+  "Home": {
+    "headline": "创造更多，成就更多",
+    "lead": "实用、高质量的在线课程，随时随地学习。完整的课程目录即将上线。",
+    "status": "即将上线"
+  },
+  "LocaleSwitcher": {
+    "label": "语言",
+    "names": {
+      "en": "English",
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "ja": "日本語"
+    }
+  },
+  "Footer": {
+    "copyright": "© {year} GnoHub 保留所有权利。"
+  }
+}

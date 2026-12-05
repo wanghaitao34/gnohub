@@ -1,0 +1,28 @@
+{
+  "Metadata": {
+    "title": "GnoHub — Create more. Achieve more.",
+    "description": "High-quality online courses from GnoHub, an AI-native knowledge media company."
+  },
+  "Header": {
+    "home": "GnoHub home",
+    "courses": "Courses",
+    "myLearning": "My learning"
+  },
+  "Home": {
+    "headline": "Create more. Achieve more.",
+    "lead": "Practical, high-quality courses you can watch anytime. Our full catalog is on its way.",
+    "status": "Coming soon"
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "names": {
+      "en": "English",
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "ja": "日本語"
+    }
+  },
+  "Footer": {
+    "copyright": "© {year} GnoHub. All rights reserved."
+  }
+}
