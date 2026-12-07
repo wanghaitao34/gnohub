@@ -77,7 +77,6 @@
     "redirecting": "Opening checkout…",
     "owned": "You have this course",
     "startLearning": "Start learning",
-    "learningSoon": "Video playback is coming soon.",
     "notInMarket": "This course isn’t sold in your market yet.",
     "paymentUnavailable": "Checkout isn’t available right now. Please try again shortly.",
     "securePayment": "Secure payment by Stripe. You’ll return here after paying."
@@ -155,5 +154,15 @@
     "refunded": "This order was refunded and access to the course has ended.",
     "toCourse": "Go to the course",
     "notFound": "We couldn’t find this order."
+  },
+  "Lesson": {
+    "lessonNav": "Lessons",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
+    "signInToWatch": "Sign in to watch this lesson.",
+    "signIn": "Sign in",
+    "buyToWatch": "Get the course to watch every lesson.",
+    "viewCourse": "View course",
+    "noVideo": "This lesson's video is on its way."
   }
 }

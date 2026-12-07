@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { PriceTag } from "@/components/course/price-tag";
 import { PurchaseButton } from "@/components/course/purchase-button";
 import { buttonClasses } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import type { Price } from "@/core/catalog/types";
 import { getPurchaseView } from "@/server/commerce";
 
@@ -12,10 +13,12 @@ import { getPurchaseView } from "@/server/commerce";
 export async function PurchaseBox({
   courseId,
   slug,
+  firstLessonId,
   layout,
 }: {
   courseId: string;
   slug: string;
+  firstLessonId: string | null;
   layout: "panel" | "bar";
 }) {
   const [t, { offer, owned }] = await Promise.all([getTranslations("Course"), getPurchaseView(courseId)]);
@@ -25,10 +28,11 @@ export async function PurchaseBox({
     return (
       <div className={bar ? "flex w-full items-center justify-between gap-4" : "grid gap-3"}>
         <p className="font-semibold">{t("owned")}</p>
-        <button type="button" disabled className={buttonClasses("primary", bar ? "" : "w-full")}>
-          {t("startLearning")}
-        </button>
-        {!bar ? <p className="text-mute text-sm">{t("learningSoon")}</p> : null}
+        {firstLessonId ? (
+          <Link href={`/courses/${slug}/lessons/${firstLessonId}`} className={buttonClasses("primary", bar ? "" : "w-full")}>
+            {t("startLearning")}
+          </Link>
+        ) : null}
       </div>
     );
   }

@@ -95,6 +95,23 @@ export const chapterTranslations = pgTable(
   (t) => [primaryKey({ columns: [t.chapterId, t.locale] })],
 ).enableRLS();
 
+/**
+ * A video held by the region's video provider (Cloudflare Stream on gnohub.com).
+ * Only the provider's id is stored; playback always goes through a short-lived
+ * credential issued after the server has checked access.
+ */
+export const videoAssets = pgTable(
+  "video_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    providerAssetId: text("provider_asset_id").notNull(),
+    durationSeconds: integer("duration_seconds"),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("video_assets_provider_asset").on(t.provider, t.providerAssetId)],
+).enableRLS();
+
 export const lessons = pgTable(
   "lessons",
   {
@@ -106,6 +123,8 @@ export const lessons = pgTable(
     durationSeconds: integer("duration_seconds").notNull().default(0),
     /** Free preview: playable without an enrollment. */
     isPreview: boolean("is_preview").notNull().default(false),
+    /** Null until the lesson's video is uploaded. */
+    videoAssetId: uuid("video_asset_id").references(() => videoAssets.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (t) => [uniqueIndex("lessons_chapter_position").on(t.chapterId, t.position)],

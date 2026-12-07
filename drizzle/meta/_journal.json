@@ -29,6 +29,13 @@
       "when": 1796611848031,
       "tag": "0003_ai_literacy_course",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796613862670,
+      "tag": "0004_video_assets",
+      "breakpoints": true
     }
   ]
 }
