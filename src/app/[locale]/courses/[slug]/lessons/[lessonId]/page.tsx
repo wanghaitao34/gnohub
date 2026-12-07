@@ -49,7 +49,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
         <div className="mx-auto max-w-6xl px-0 sm:px-8 sm:py-6">
           <div className="relative aspect-video w-full overflow-hidden bg-black sm:rounded-2xl">
             <Suspense fallback={<PlayerShell />}>
-              <Player courseId={course.id} lessonId={lesson.id} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
+              <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
             </Suspense>
           </div>
         </div>
@@ -115,8 +115,23 @@ function PlayerShell({ children }: { children?: React.ReactNode }) {
 }
 
 /** Reads the session: access is decided on the server before any player URL is issued. */
-async function Player({ courseId, lessonId, title, path, slug }: { courseId: string; lessonId: string; title: string; path: string; slug: string }) {
-  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId)]);
+async function Player({
+  courseId,
+  lessonId,
+  captionLanguage,
+  title,
+  path,
+  slug,
+}: {
+  courseId: string;
+  lessonId: string;
+  /** Captions in the language the course is taught in are shown by default. */
+  captionLanguage: string;
+  title: string;
+  path: string;
+  slug: string;
+}) {
+  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, captionLanguage)]);
 
   if (result.state === "ready") {
     return (

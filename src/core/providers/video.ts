@@ -7,7 +7,14 @@ export interface VideoProvider {
    * A short-lived URL of the provider's embeddable player for one video. Call only
    * after the server has checked that the user may watch the lesson.
    */
-  createPlayback(providerAssetId: string, options: { expiresInSeconds: number }): Promise<VideoPlayback>;
+  createPlayback(
+    providerAssetId: string,
+    options: {
+      expiresInSeconds: number;
+      /** BCP 47 code of the caption track to show by default, e.g. the course language. */
+      captionLanguage?: string;
+    },
+  ): Promise<VideoPlayback>;
 }
 
 export interface VideoPlayback {

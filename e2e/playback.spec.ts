@@ -34,7 +34,7 @@ test("preview lessons play for everyone, other lessons only for students", async
   const player = page.locator('iframe[src^="https://customer-"]');
 
   await page.goto(`/en/courses/ai-literacy/lessons/${preview.id}`);
-  await expect(player).toHaveAttribute("src", /cloudflarestream\.com\/[\w-]+\.[\w-]+\.[\w-]+\/iframe$/);
+  await expect(player).toHaveAttribute("src", /cloudflarestream\.com\/[\w-]+\.[\w-]+\.[\w-]+\/iframe\?defaultTextTrack=zh$/);
 
   await page.goto(`/en/courses/ai-literacy/lessons/${paid.id}`);
   await expect(page.getByText("Sign in to watch this lesson.")).toBeVisible();
