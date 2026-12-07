@@ -55,6 +55,9 @@ export const stripePayments: PaymentProvider = {
             },
           },
         ],
+        // Card, Alipay, WeChat Pay and any other methods come from the Dashboard's payment
+        // method settings. WeChat Pay on a web page needs this to show its QR code.
+        payment_method_options: { wechat_pay: { client: "web" } },
         client_reference_id: input.orderId,
         metadata: { orderId: input.orderId },
         payment_intent_data: { metadata: { orderId: input.orderId } },
