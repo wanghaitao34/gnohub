@@ -5,6 +5,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { courseCategories, type CourseCategory } from "@/core/catalog/types";
 import { Link } from "@/i18n/navigation";
 import { listCourses } from "@/server/catalog";
+import { SiteChrome } from "@/components/site-chrome";
 
 type Filters = { q?: string; category?: CourseCategory };
 
@@ -26,12 +27,14 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   const t = await getTranslations("Catalog");
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
-      <h1 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
-      <Suspense fallback={<p className="text-mute">{t("loading")}</p>}>
-        <Results locale={locale} searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <SiteChrome>
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+        <h1 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
+        <Suspense fallback={<p className="text-mute">{t("loading")}</p>}>
+          <Results locale={locale} searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </SiteChrome>
   );
 }
 

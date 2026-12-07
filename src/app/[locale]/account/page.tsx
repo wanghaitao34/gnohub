@@ -9,6 +9,7 @@ import { db } from "@/db/client";
 import { redirect } from "@/i18n/navigation";
 import { signOutAction } from "@/server/account-actions";
 import { getCurrentUser } from "@/server/auth/session";
+import { SiteChrome } from "@/components/site-chrome";
 
 const region = getRegionConfig();
 
@@ -24,12 +25,14 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
   const t = await getTranslations("Account");
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
-      <Suspense fallback={<p className="text-mute mt-4">{t("loading")}</p>}>
-        <AccountContent locale={locale} />
-      </Suspense>
-    </section>
+    <SiteChrome>
+      <section className="mx-auto max-w-2xl px-4 py-12 sm:px-8 sm:py-16">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
+        <Suspense fallback={<p className="text-mute mt-4">{t("loading")}</p>}>
+          <AccountContent locale={locale} />
+        </Suspense>
+      </section>
+    </SiteChrome>
   );
 }
 

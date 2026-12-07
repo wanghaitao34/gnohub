@@ -7,6 +7,7 @@ import { formatMoney } from "@/core/money/format";
 import { db } from "@/db/client";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/auth/session";
+import { SiteChrome } from "@/components/site-chrome";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/checkout">) {
   const { locale } = await params;
@@ -19,11 +20,13 @@ export default async function CheckoutResultPage({ params, searchParams }: PageP
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <section className="mx-auto max-w-xl px-4 py-16 sm:py-24">
-      <Suspense>
-        <OrderStatus locale={locale} searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <SiteChrome>
+      <section className="mx-auto max-w-xl px-4 py-16 sm:py-24">
+        <Suspense>
+          <OrderStatus locale={locale} searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </SiteChrome>
   );
 }
 
