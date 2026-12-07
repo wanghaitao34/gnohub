@@ -3,6 +3,7 @@ import { getRegionConfig } from "@/config/region";
 import { checkPlayback } from "@/core/learning/access";
 import type { VideoPlayback, VideoProvider } from "@/core/providers/video";
 import { db } from "@/db/client";
+import { isAllAccessUser } from "@/server/access";
 import { getCurrentUser } from "@/server/auth/session";
 import { cloudflareStream } from "@/server/video/cloudflare-stream";
 
@@ -27,7 +28,12 @@ export async function getLessonPlayback(
   captionLanguage?: string,
 ): Promise<LessonPlayback> {
   const user = await getCurrentUser();
-  const decision = await checkPlayback(db, { courseId, lessonId, userId: user?.id ?? null });
+  const decision = await checkPlayback(db, {
+    courseId,
+    lessonId,
+    userId: user?.id ?? null,
+    allAccess: isAllAccessUser(user),
+  });
   if (!decision.allowed) {
     return { state: decision.reason === "not-found" ? "no-video" : decision.reason };
   }
