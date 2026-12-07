@@ -40,7 +40,8 @@ test("preview lessons play for everyone, other lessons only for students", async
   await expect(page.getByText("Sign in to watch this lesson.")).toBeVisible();
   await expect(player).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Sign in" }).filter({ visible: true }).last().click();
+  await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/sign-in\?next=/);
   await signIn(page, email, "en", page.url());
   await expect(page).toHaveURL(new RegExp(`/en/courses/ai-literacy/lessons/${paid.id}$`));
   await expect(page.getByText("Get the course to watch every lesson.")).toBeVisible();
