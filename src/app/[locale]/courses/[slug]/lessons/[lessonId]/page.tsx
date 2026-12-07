@@ -22,8 +22,10 @@ function findLesson(course: CourseDetail, lessonId: string) {
   const flat = course.chapters.flatMap((ch, ci) => ch.lessons.map((l) => ({ ...l, chapter: ch, chapterNumber: ci + 1 })));
   const index = flat.findIndex((l) => l.id === lessonId);
   if (index < 0) return null;
-  return { lesson: flat[index], previous: flat[index - 1] ?? null, next: flat[index + 1] ?? null };
+  return { lesson: flat[index], number: index + 1, total: flat.length, previous: flat[index - 1] ?? null, next: flat[index + 1] ?? null };
 }
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/courses/[slug]/lessons/[lessonId]">) {
   const { locale, slug, lessonId } = await params;
@@ -32,31 +34,32 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/courses/
   return found ? { title: `${found.lesson.title} · ${course.title}` } : {};
 }
 
+/**
+ * Learning view: the player and the lesson on the left, the course outline in a
+ * column of its own on the right. On phones the outline follows the lesson.
+ */
 export default async function LessonPage({ params }: PageProps<"/[locale]/courses/[slug]/lessons/[lessonId]">) {
   const { locale, slug, lessonId } = await params;
   setRequestLocale(locale);
   const course = await getCourse(slug, locale);
   const found = course && findLesson(course, lessonId);
   if (!course || !found) notFound();
-  const { lesson, previous, next } = found;
-  const t = await getTranslations("Lesson");
-  const tc = await getTranslations("Course");
+  const { lesson, number, total, previous, next } = found;
+  const [t, tc] = await Promise.all([getTranslations("Lesson"), getTranslations("Course")]);
   const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
 
   return (
-    <>
-      <section className="bg-[#111215] text-white">
-        <div className="mx-auto max-w-6xl px-0 sm:px-8 sm:py-6">
-          <div className="relative aspect-video w-full overflow-hidden bg-black sm:rounded-2xl">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:grid-rows-[auto_1fr]">
+      <div className="min-w-0 lg:col-start-1">
+        <section className="bg-[#111215]">
+          <div className="relative mx-auto aspect-video max-h-[calc(100dvh-10rem)] w-full overflow-hidden bg-black text-white">
             <Suspense fallback={<PlayerShell />}>
               <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
             </Suspense>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div>
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
           <p className="text-mute text-sm">
             <Link href={`/courses/${course.slug}`} className="hover:underline">
               {course.title}
@@ -65,6 +68,11 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
             {tc("chapterTitle", { number: lesson.chapterNumber, title: lesson.chapter.title })}
           </p>
           <h1 className="mt-2 text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{lesson.title}</h1>
+          <p className="text-mute mt-2 text-sm tabular-nums">
+            {t("position", { current: number, total })}
+            <span aria-hidden="true" className="mx-1.5">·</span>
+            {mmss(lesson.durationSeconds)}
+          </p>
           <nav className="mt-6 flex flex-wrap gap-3" aria-label={t("lessonNav")}>
             {previous ? (
               <Link href={lessonHref(previous.id)} className={buttonClasses("secondary")}>
@@ -72,41 +80,115 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
               </Link>
             ) : null}
             {next ? (
-              <Link href={lessonHref(next.id)} className={buttonClasses("secondary")}>
+              <Link href={lessonHref(next.id)} className={buttonClasses("primary")}>
                 {t("next")}
               </Link>
             ) : null}
           </nav>
         </div>
+      </div>
 
-        <nav aria-label={tc("syllabus")} className="self-start">
-          <h2 className="mb-3 font-semibold">{tc("syllabus")}</h2>
-          <ol className="border-line grid overflow-hidden rounded-2xl border text-sm">
-            {course.chapters.map((ch, ci) => (
-              <li key={ch.id}>
-                <p className="bg-soft border-line border-b px-4 py-2 font-semibold dark:bg-white/5">
-                  {tc("chapterTitle", { number: ci + 1, title: ch.title })}
-                </p>
-                <ol>
-                  {ch.lessons.map((l) => (
-                    <li key={l.id} className="border-line border-b last:border-b-0">
-                      <Link
-                        href={lessonHref(l.id)}
-                        aria-current={l.id === lesson.id ? "page" : undefined}
-                        className="hover:bg-soft flex min-h-11 items-center gap-2 px-4 py-2 aria-[current=page]:font-semibold aria-[current=page]:text-accent dark:hover:bg-white/5"
-                      >
-                        <span className="flex-1">{l.title}</span>
-                        {l.isPreview ? <span className="text-accent text-xs font-semibold">{tc("preview")}</span> : null}
-                      </Link>
+      <nav
+        aria-label={t("courseContent")}
+        className="border-line border-t lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-dvh lg:self-start lg:overflow-y-auto lg:border-t-0 lg:border-l"
+      >
+        <h2 className="border-line bg-paper sticky top-0 z-10 border-b px-5 py-4 font-semibold dark:bg-[#111215]">{t("courseContent")}</h2>
+        <ol>
+          {course.chapters.map((ch, ci) => {
+            const seconds = ch.lessons.reduce((sum, l) => sum + l.durationSeconds, 0);
+            return (
+              <li key={ch.id} className="border-line border-b">
+                <details open={ch.id === lesson.chapter.id} className="group">
+                  <summary className="bg-soft flex cursor-pointer list-none items-start gap-3 px-5 py-3 dark:bg-white/5 [&::-webkit-details-marker]:hidden">
+                    <span className="flex-1">
+                      <span className="block text-sm font-semibold">{tc("chapterTitle", { number: ci + 1, title: ch.title })}</span>
+                      <span className="text-mute mt-0.5 block text-xs">
+                        {t("chapterMeta", { count: ch.lessons.length, minutes: Math.round(seconds / 60) })}
+                      </span>
+                    </span>
+                    <Chevron />
+                  </summary>
+                  <ol>
+                    {ch.lessons.map((l) => {
+                      const current = l.id === lesson.id;
+                      return (
+                        <li key={l.id}>
+                          <Link
+                            href={lessonHref(l.id)}
+                            aria-current={current ? "page" : undefined}
+                            className="hover:bg-soft flex gap-3 border-l-2 border-transparent px-5 py-3 text-sm aria-[current=page]:border-accent aria-[current=page]:bg-accent/8 dark:hover:bg-white/5"
+                          >
+                            <PlayIcon active={current} />
+                            <span className="flex-1">
+                              <span className={current ? "font-semibold" : undefined}>{l.title}</span>
+                              <span className="text-mute mt-1 flex items-center gap-2 text-xs tabular-nums">
+                                {current ? <span className="sr-only">{t("current")}</span> : null}
+                                {mmss(l.durationSeconds)}
+                                {l.isPreview ? <span className="text-accent font-semibold">{tc("preview")}</span> : null}
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {/* On phones the outline (above) comes right after the lesson, before these course details. */}
+      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="mx-auto max-w-3xl px-4 pb-12 sm:px-8">
+          <section className="border-line pt-8 lg:border-t">
+            <h2 className="text-lg font-semibold">{t("about")}</h2>
+            <p className="mt-3 leading-relaxed">{course.description}</p>
+            {course.outcomes.length ? (
+              <>
+                <h3 className="mt-6 font-semibold">{tc("outcomes")}</h3>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {course.outcomes.map((o) => (
+                    <li key={o} className="relative pl-6 text-sm before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+                      {o}
                     </li>
                   ))}
-                </ol>
-              </li>
-            ))}
-          </ol>
-        </nav>
+                </ul>
+              </>
+            ) : null}
+            <p className="mt-6 text-sm">
+              <span className="text-mute">{tc("instructor")}</span>
+              <span aria-hidden="true" className="text-mute mx-1.5">·</span>
+              <span className="font-semibold">{course.instructorName}</span>
+              {course.instructorTitle ? (
+                <>
+                  <span aria-hidden="true" className="text-mute mx-1.5">·</span>
+                  <span className="text-mute">{course.instructorTitle}</span>
+                </>
+              ) : null}
+            </p>
+          </section>
+        </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" className="text-mute mt-0.5 shrink-0 transition-transform group-open:rotate-180">
+      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+function PlayIcon({ active }: { active: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" className={`mt-0.5 shrink-0 ${active ? "text-accent" : "text-mute"}`}>
+      <circle cx="10" cy="10" r="8.5" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.3" />
+      <path d="M8.3 6.8v6.4l5-3.2z" fill={active ? "#fff" : "currentColor"} />
+    </svg>
   );
 }
 

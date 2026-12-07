@@ -4,8 +4,8 @@ import type { RegionConfig } from "./types";
 export const globalRegion: RegionConfig = {
   id: "global",
   siteUrl: "https://gnohub.com",
-  locales: ["en", "zh-CN"],
-  defaultLocale: "en",
+  locales: ["zh-CN", "en"],
+  defaultLocale: "zh-CN",
   markets: [
     { id: "INTL", currency: "USD" },
     { id: "US", currency: "USD" },

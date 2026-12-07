@@ -9,7 +9,7 @@ export function SiteHeader() {
   const t = useTranslations("Header");
   return (
     <header className="border-line border-b">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-8">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-8">
         <Link href="/" aria-label={t("home")} className="flex h-11 items-center">
           <Image src="/brand/logo.svg" alt="" width={140} height={30} priority className="h-6 w-auto sm:h-7 dark:invert" />
         </Link>
@@ -21,7 +21,7 @@ export function SiteHeader() {
           </Suspense>
         </nav>
         {/* The switcher reads the current path, which per-request routes only know at request time. */}
-        <Suspense fallback={<span className="border-line inline-block h-11 w-28 rounded-lg border" />}>
+        <Suspense fallback={<span className="inline-block size-11" />}>
           <LocaleSwitcher />
         </Suspense>
       </div>

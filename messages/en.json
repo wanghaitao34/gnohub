@@ -163,6 +163,11 @@
     "signIn": "Sign in",
     "buyToWatch": "Get the course to watch every lesson.",
     "viewCourse": "View course",
-    "noVideo": "This lesson's video is on its way."
+    "noVideo": "This lesson's video is on its way.",
+    "courseContent": "Course content",
+    "about": "About this course",
+    "position": "Lesson {current} of {total}",
+    "chapterMeta": "{count, plural, one {# lesson} other {# lessons}} · {minutes} min",
+    "current": "Now playing"
   }
 }
