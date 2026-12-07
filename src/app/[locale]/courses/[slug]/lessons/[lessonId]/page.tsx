@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { LearnHeader } from "@/components/learn-header";
 import { buttonClasses } from "@/components/ui/button";
 import type { CourseDetail } from "@/core/catalog/types";
 import { Link } from "@/i18n/navigation";
@@ -45,133 +46,139 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
   const found = course && findLesson(course, lessonId);
   if (!course || !found) notFound();
   const { lesson, number, total, previous, next } = found;
-  const [t, tc] = await Promise.all([getTranslations("Lesson"), getTranslations("Course")]);
+  const [t, tc, tcommon] = await Promise.all([getTranslations("Lesson"), getTranslations("Course"), getTranslations("Common")]);
+  const totalMinutes = Math.round(course.durationSeconds / 60);
+  const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
   const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:grid-rows-[auto_1fr]">
-      <div className="min-w-0 lg:col-start-1">
-        <section className="bg-[#111215]">
-          <div className="relative mx-auto aspect-video max-h-[calc(100dvh-10rem)] w-full overflow-hidden bg-black text-white">
-            <Suspense fallback={<PlayerShell />}>
-              <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
-            </Suspense>
+    <>
+      <LearnHeader courseTitle={course.title} courseHref={`/courses/${course.slug}`} />
+      <main className="flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-start-1">
+          <section className="bg-black">
+            <div className="relative mx-auto aspect-video max-h-[calc(100dvh-9rem)] w-full overflow-hidden text-white">
+              <Suspense fallback={<PlayerShell />}>
+                <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
+              </Suspense>
+            </div>
+          </section>
+
+          <div className="mx-auto flex max-w-4xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-6 sm:px-8 lg:pt-8">
+            <div className="min-w-0">
+              <p className="text-mute text-xs font-medium tracking-wide tabular-nums">
+                {tc("chapterTitle", { number: lesson.chapterNumber, title: lesson.chapter.title })}
+                <span aria-hidden="true" className="mx-1.5">·</span>
+                {t("position", { current: number, total })}
+              </p>
+              <h1 className="mt-1.5 text-xl leading-snug font-bold tracking-tight text-balance sm:text-2xl">{lesson.title}</h1>
+            </div>
+            <nav className="flex gap-2" aria-label={t("lessonNav")}>
+              {previous ? (
+                <Link href={lessonHref(previous.id)} className={buttonClasses("secondary", "min-h-10 px-4")}>
+                  {t("previous")}
+                </Link>
+              ) : null}
+              {next ? (
+                <Link href={lessonHref(next.id)} className={buttonClasses("primary", "min-h-10 px-4")}>
+                  {t("next")}
+                </Link>
+              ) : null}
+            </nav>
           </div>
-        </section>
-
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
-          <p className="text-mute text-sm">
-            <Link href={`/courses/${course.slug}`} className="hover:underline">
-              {course.title}
-            </Link>
-            <span aria-hidden="true" className="mx-1.5">/</span>
-            {tc("chapterTitle", { number: lesson.chapterNumber, title: lesson.chapter.title })}
-          </p>
-          <h1 className="mt-2 text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{lesson.title}</h1>
-          <p className="text-mute mt-2 text-sm tabular-nums">
-            {t("position", { current: number, total })}
-            <span aria-hidden="true" className="mx-1.5">·</span>
-            {mmss(lesson.durationSeconds)}
-          </p>
-          <nav className="mt-6 flex flex-wrap gap-3" aria-label={t("lessonNav")}>
-            {previous ? (
-              <Link href={lessonHref(previous.id)} className={buttonClasses("secondary")}>
-                {t("previous")}
-              </Link>
-            ) : null}
-            {next ? (
-              <Link href={lessonHref(next.id)} className={buttonClasses("primary")}>
-                {t("next")}
-              </Link>
-            ) : null}
-          </nav>
         </div>
-      </div>
 
-      <nav
-        aria-label={t("courseContent")}
-        className="border-line border-t lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-dvh lg:self-start lg:overflow-y-auto lg:border-t-0 lg:border-l"
-      >
-        <h2 className="border-line bg-paper sticky top-0 z-10 border-b px-5 py-4 font-semibold dark:bg-[#111215]">{t("courseContent")}</h2>
-        <ol>
-          {course.chapters.map((ch, ci) => {
-            const seconds = ch.lessons.reduce((sum, l) => sum + l.durationSeconds, 0);
-            return (
-              <li key={ch.id} className="border-line border-b">
-                <details open={ch.id === lesson.chapter.id} className="group">
-                  <summary className="bg-soft flex cursor-pointer list-none items-start gap-3 px-5 py-3 dark:bg-white/5 [&::-webkit-details-marker]:hidden">
-                    <span className="flex-1">
-                      <span className="block text-sm font-semibold">{tc("chapterTitle", { number: ci + 1, title: ch.title })}</span>
-                      <span className="text-mute mt-0.5 block text-xs">
-                        {t("chapterMeta", { count: ch.lessons.length, minutes: Math.round(seconds / 60) })}
+        <nav
+          aria-label={t("courseContent")}
+          className="border-line mt-8 border-t lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto lg:border-t-0 lg:border-l"
+        >
+          <h2 className="border-line bg-paper sticky top-0 z-10 border-b px-5 py-4 text-sm font-semibold dark:bg-[#111215]">{t("courseContent")}</h2>
+          <ol>
+            {course.chapters.map((ch, ci) => {
+              const seconds = ch.lessons.reduce((sum, l) => sum + l.durationSeconds, 0);
+              return (
+                <li key={ch.id} className="border-line border-b">
+                  <details open={ch.id === lesson.chapter.id} className="group">
+                    <summary className="hover:bg-soft flex cursor-pointer list-none items-start gap-3 px-5 py-3.5 dark:hover:bg-white/5 [&::-webkit-details-marker]:hidden">
+                      <span className="flex-1">
+                        <span className="block text-sm font-semibold">{tc("chapterTitle", { number: ci + 1, title: ch.title })}</span>
+                        <span className="text-mute mt-0.5 block text-xs">
+                          {t("chapterMeta", { count: ch.lessons.length, minutes: Math.round(seconds / 60) })}
+                        </span>
                       </span>
-                    </span>
-                    <Chevron />
-                  </summary>
-                  <ol>
-                    {ch.lessons.map((l) => {
-                      const current = l.id === lesson.id;
-                      return (
-                        <li key={l.id}>
-                          <Link
-                            href={lessonHref(l.id)}
-                            aria-current={current ? "page" : undefined}
-                            className="hover:bg-soft flex gap-3 border-l-2 border-transparent px-5 py-3 text-sm aria-[current=page]:border-accent aria-[current=page]:bg-accent/8 dark:hover:bg-white/5"
-                          >
-                            <PlayIcon active={current} />
-                            <span className="flex-1">
-                              <span className={current ? "font-semibold" : undefined}>{l.title}</span>
-                              <span className="text-mute mt-1 flex items-center gap-2 text-xs tabular-nums">
-                                {current ? <span className="sr-only">{t("current")}</span> : null}
-                                {mmss(l.durationSeconds)}
-                                {l.isPreview ? <span className="text-accent font-semibold">{tc("preview")}</span> : null}
+                      <Chevron />
+                    </summary>
+                    <ol className="pb-2">
+                      {ch.lessons.map((l) => {
+                        const current = l.id === lesson.id;
+                        return (
+                          <li key={l.id}>
+                            <Link
+                              href={lessonHref(l.id)}
+                              aria-current={current ? "page" : undefined}
+                              className="hover:bg-soft flex gap-3 px-5 py-2.5 text-sm aria-[current=page]:bg-accent/8 dark:hover:bg-white/5"
+                            >
+                              <PlayIcon active={current} />
+                              <span className="min-w-0 flex-1">
+                                <span className={current ? "text-accent font-semibold" : undefined}>{l.title}</span>
+                                <span className="text-mute mt-0.5 flex items-center gap-2 text-xs tabular-nums">
+                                  {current ? <span className="sr-only">{t("current")}</span> : null}
+                                  {mmss(l.durationSeconds)}
+                                  {l.isPreview ? <span className="text-accent font-medium">{tc("preview")}</span> : null}
+                                </span>
                               </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
 
-      {/* On phones the outline (above) comes right after the lesson, before these course details. */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-        <div className="mx-auto max-w-3xl px-4 pb-12 sm:px-8">
-          <section className="border-line pt-8 lg:border-t">
-            <h2 className="text-lg font-semibold">{t("about")}</h2>
-            <p className="mt-3 leading-relaxed">{course.description}</p>
+        {/* On phones the outline (above) comes right after the lesson, before the overview. */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <section className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
+            <h2 className="border-line border-b pb-3 text-sm font-semibold">{t("about")}</h2>
+            <dl className="border-line grid grid-cols-3 gap-4 border-b py-5 text-sm">
+              <div>
+                <dt className="text-mute text-xs">{t("statLessons")}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{course.lessonCount}</dd>
+              </div>
+              <div>
+                <dt className="text-mute text-xs">{t("statDuration")}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{tcommon("duration", { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 })}</dd>
+              </div>
+              <div>
+                <dt className="text-mute text-xs">{t("statLanguage")}</dt>
+                <dd className="mt-1 font-semibold">{language}</dd>
+              </div>
+            </dl>
+            <p className="mt-6 max-w-2xl leading-relaxed">{course.description}</p>
             {course.outcomes.length ? (
               <>
-                <h3 className="mt-6 font-semibold">{tc("outcomes")}</h3>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                <h3 className="mt-8 text-sm font-semibold">{tc("outcomes")}</h3>
+                <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
                   {course.outcomes.map((o) => (
-                    <li key={o} className="relative pl-6 text-sm before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+                    <li key={o} className="before:text-accent relative pl-6 text-sm before:absolute before:left-0 before:font-bold before:content-['✓']">
                       {o}
                     </li>
                   ))}
                 </ul>
               </>
             ) : null}
-            <p className="mt-6 text-sm">
-              <span className="text-mute">{tc("instructor")}</span>
-              <span aria-hidden="true" className="text-mute mx-1.5">·</span>
-              <span className="font-semibold">{course.instructorName}</span>
-              {course.instructorTitle ? (
-                <>
-                  <span aria-hidden="true" className="text-mute mx-1.5">·</span>
-                  <span className="text-mute">{course.instructorTitle}</span>
-                </>
-              ) : null}
-            </p>
+            <div className="border-line mt-8 border-t pt-6 text-sm">
+              <p className="text-mute text-xs">{tc("instructor")}</p>
+              <p className="mt-1 font-semibold">{course.instructorName}</p>
+              {course.instructorTitle ? <p className="text-mute">{course.instructorTitle}</p> : null}
+            </div>
           </section>
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }
 

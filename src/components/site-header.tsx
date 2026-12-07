@@ -8,8 +8,9 @@ import { UserNav } from "./user-nav";
 export function SiteHeader() {
   const t = useTranslations("Header");
   return (
-    <header className="border-line border-b">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-8">
+    <header className="border-line bg-paper/90 sticky top-0 z-30 border-b backdrop-blur dark:bg-[#111215]/90">
+      {/* Full width: the logo sits in the top-left corner, the actions in the top-right. */}
+      <div className="flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href="/" aria-label={t("home")} className="flex h-11 items-center">
           <Image src="/brand/logo.svg" alt="" width={140} height={30} priority className="h-6 w-auto sm:h-7 dark:invert" />
         </Link>

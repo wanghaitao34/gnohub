@@ -165,9 +165,12 @@
     "viewCourse": "查看课程",
     "noVideo": "这节课的视频正在准备中。",
     "courseContent": "课程内容",
-    "about": "关于本课程",
+    "about": "概述",
     "position": "第 {current} 节，共 {total} 节",
     "chapterMeta": "{count} 节 · {minutes} 分钟",
-    "current": "正在观看"
+    "current": "正在观看",
+    "statLessons": "课时",
+    "statDuration": "总时长",
+    "statLanguage": "语言"
   }
 }

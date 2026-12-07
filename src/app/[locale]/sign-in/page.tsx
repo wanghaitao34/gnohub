@@ -4,6 +4,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 import { safeNextPath } from "@/core/auth/input";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/server/auth/session";
+import { SiteChrome } from "@/components/site-chrome";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/sign-in">) {
   const { locale } = await params;
@@ -17,13 +18,15 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
   const t = await getTranslations("SignIn");
 
   return (
-    <section className="mx-auto max-w-md px-4 py-16 sm:py-24">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p className="text-mute mt-3 mb-8">{t("lead")}</p>
-      <Suspense>
-        <Form locale={locale} searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <SiteChrome>
+      <section className="mx-auto max-w-md px-4 py-16 sm:py-24">
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-mute mt-3 mb-8">{t("lead")}</p>
+        <Suspense>
+          <Form locale={locale} searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </SiteChrome>
   );
 }
 

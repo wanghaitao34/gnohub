@@ -6,7 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
 /** A quiet globe button that opens a short list of interface languages. */
-export function LocaleSwitcher() {
+export function LocaleSwitcher({ tone = "light" }: { tone?: "light" | "dark" }) {
   const t = useTranslations("LocaleSwitcher");
   const locale = useLocale();
   const pathname = usePathname();
@@ -38,14 +38,18 @@ export function LocaleSwitcher() {
         aria-controls={menuId}
         title={t("label")}
         onClick={() => setOpen((o) => !o)}
-        className="text-mute hover:text-ink grid size-11 place-items-center rounded-full transition-colors hover:bg-soft dark:hover:bg-white/5 dark:hover:text-white"
+        className={`grid size-11 place-items-center rounded-full transition-colors ${
+          tone === "dark"
+            ? "text-white/70 hover:bg-white/10 hover:text-white"
+            : "text-mute hover:text-ink hover:bg-soft dark:hover:bg-white/5 dark:hover:text-white"
+        }`}
       >
         <GlobeIcon />
       </button>
       {open ? (
         <ul
           id={menuId}
-          className="border-line bg-paper absolute right-0 z-30 mt-1 min-w-36 overflow-hidden rounded-xl border py-1 text-sm shadow-lg dark:bg-[#17191d]"
+          className="border-line bg-paper text-ink absolute right-0 z-30 mt-1 min-w-36 overflow-hidden rounded-xl border py-1 text-sm shadow-lg dark:bg-[#17191d] dark:text-white"
         >
           {routing.locales.map((l) => (
             <li key={l}>
