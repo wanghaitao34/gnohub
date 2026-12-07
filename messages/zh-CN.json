@@ -163,6 +163,11 @@
     "signIn": "登录",
     "buyToWatch": "购买课程后可以观看全部课时。",
     "viewCourse": "查看课程",
-    "noVideo": "这节课的视频正在准备中。"
+    "noVideo": "这节课的视频正在准备中。",
+    "courseContent": "课程内容",
+    "about": "关于本课程",
+    "position": "第 {current} 节，共 {total} 节",
+    "chapterMeta": "{count} 节 · {minutes} 分钟",
+    "current": "正在观看"
   }
 }
