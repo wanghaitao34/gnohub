@@ -43,6 +43,13 @@
       "when": 1796635119207,
       "tag": "0005_ai_literacy_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796647241649,
+      "tag": "0006_m365_copilot_course",
+      "breakpoints": true
     }
   ]
 }
