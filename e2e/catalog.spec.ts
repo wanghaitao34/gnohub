@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 test("catalog lists every sample course with prices", async ({ page }) => {
   await page.goto("/en/courses");
-  await expect(page.getByText("8 courses")).toBeVisible();
+  await expect(page.getByText("9 courses")).toBeVisible();
   await expect(page.getByText("$49.00").first()).toBeVisible();
   await expect(page.getByText("Free").first()).toBeVisible();
 });

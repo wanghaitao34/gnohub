@@ -1,6 +1,7 @@
 /**
- * SAMPLE catalog for development, previews and tests. Course names, instructors and
- * prices are invented placeholders, not real GnoHub products.
+ * Catalog for development, previews and tests. "ai-literacy" is a real GnoHub course
+ * (outline and durations from the instructor's finished videos; its price is still a
+ * placeholder). All other courses are invented SAMPLE placeholders.
  *
  * Lessons: [English title, Chinese title, "mm:ss", isPreview?]
  */
@@ -31,6 +32,86 @@ export type SeedCourse = {
 };
 
 export const seedCourses: SeedCourse[] = [
+  {
+    slug: "ai-literacy",
+    category: "ai",
+    level: "beginner",
+    courseLanguage: "zh",
+    instructorName: "经本正一",
+    featured: true,
+    usd: 2900, // placeholder price, to be set by the instructor
+    en: {
+      title: "AI Literacy",
+      subtitle: "Understand AI, put AI agents to work, and find your place in the future of work.",
+      description:
+        "Start from AGI, generative AI and large language models to see how AI works and why intelligence keeps getting cheaper. Then learn how AI agents extend their abilities with connectors, skills and projects, try vibe coding yourself, and think through how AI will change work and what people should get good at.",
+      instructorTitle: "Course instructor",
+      outcomes: [
+        "Explain AGI, generative AI and large language models in plain words",
+        "Understand how AI agents use connectors (MCP), skills and projects",
+        "Build small tools with AI through vibe coding",
+        "Judge which parts of your work AI changes, and where human judgment matters",
+      ],
+    },
+    zh: {
+      title: "AI 素养课",
+      subtitle: "看懂 AI，用好 AI 智能体，想清楚 AI 时代人的位置。",
+      description:
+        "从 AGI、生成式 AI 和大语言模型这些基本概念出发，了解 AI 的工作原理，以及智能的成本为什么在不断下降。接着认识能完成复杂任务的 AI 智能体，学会用连接器、技能和项目来拓展它的能力，亲手尝试氛围编程，最后一起探讨 AI 将如何改变未来的工作，以及人应该擅长什么。",
+      instructorTitle: "课程讲师",
+      outcomes: [
+        "用自己的话讲清 AGI、生成式 AI 和大语言模型",
+        "理解 AI 智能体如何借助连接器（MCP）、技能和项目完成任务",
+        "用氛围编程让 AI 帮你做出小工具",
+        "判断 AI 会改变工作的哪些部分，以及人的判断力用在哪里",
+      ],
+    },
+    chapters: [
+      {
+        en: "Introduction",
+        zh: "开场",
+        lessons: [["Course introduction", "课程介绍", "01:49", true]],
+      },
+      {
+        en: "AI fundamentals",
+        zh: "AI 基本概念",
+        lessons: [
+          ["What is artificial general intelligence (AGI)", "什么是通用人工智能 AGI", "04:44", true],
+          ["The five levels toward AGI", "AGI 五级阶梯", "03:06"],
+          ["Generative AI", "生成式人工智能", "03:46"],
+          ["What is a large language model", "什么是大语言模型", "04:11"],
+          ["Intelligence as cheap as electricity", "智能像电一样便宜", "04:35"],
+        ],
+      },
+      {
+        en: "AI agents",
+        zh: "AI 智能体",
+        lessons: [
+          ["From chat to agents", "从对话到智能体", "04:09"],
+          ["MCP and connectors", "MCP和连接器", "03:47"],
+          ["Skills", "Skill 技能", "04:54"],
+          ["Projects and the context window", "项目与上下文窗口", "03:47"],
+          ["Meet AGENTS.md", "认识 AGENTS.md", "03:29"],
+        ],
+      },
+      {
+        en: "Practice and the future of work",
+        zh: "实践与未来工作",
+        lessons: [
+          ["Markdown, HTML and Three.js", "Markdown、HTML和Three.js", "02:54"],
+          ["Vibe coding", "氛围编程", "04:01"],
+          ["Is my job still safe?", "我的工作还安全吗？", "03:55"],
+          ["People should be good at judgment", "人要擅长判断", "03:42"],
+          ["Common AI tools", "常用的 AI 工具", "05:10"],
+        ],
+      },
+      {
+        en: "Conclusion",
+        zh: "结语",
+        lessons: [["Next steps", "下一步", "00:53"]],
+      },
+    ],
+  },
   {
     slug: "ai-prompting-in-practice",
     category: "ai",
