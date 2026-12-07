@@ -39,11 +39,12 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
   const isFree = course.price.amountMinor === 0;
+  const firstLessonId = course.chapters[0]?.lessons[0]?.id ?? null;
   const others = related.filter((c) => c.id !== course.id).slice(0, 3);
 
   const purchase = (layout: "panel" | "bar") => (
     <Suspense fallback={<PurchaseBoxFallback price={course.price} layout={layout} />}>
-      <PurchaseBox courseId={course.id} slug={course.slug} layout={layout} />
+      <PurchaseBox courseId={course.id} slug={course.slug} firstLessonId={firstLessonId} layout={layout} />
     </Suspense>
   );
 
@@ -119,12 +120,17 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                 </summary>
                 <ol>
                   {ch.lessons.map((l) => (
-                    <li key={l.id} className="border-line flex min-h-12 items-center gap-3 border-t px-5 py-2">
-                      <span className="flex-1">{l.title}</span>
-                      {l.isPreview && !isFree ? (
-                        <span className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold">{t("preview")}</span>
-                      ) : null}
-                      <span className="text-mute text-sm tabular-nums">{mmss(l.durationSeconds)}</span>
+                    <li key={l.id} className="border-line border-t">
+                      <Link
+                        href={`/courses/${course.slug}/lessons/${l.id}`}
+                        className="hover:bg-soft flex min-h-12 items-center gap-3 px-5 py-2 dark:hover:bg-white/5"
+                      >
+                        <span className="flex-1">{l.title}</span>
+                        {l.isPreview && !isFree ? (
+                          <span className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold">{t("preview")}</span>
+                        ) : null}
+                        <span className="text-mute text-sm tabular-nums">{mmss(l.durationSeconds)}</span>
+                      </Link>
                     </li>
                   ))}
                 </ol>

@@ -1,20 +1,17 @@
-export interface VideoAssetStatus {
-  providerAssetId: string;
-  state: "uploading" | "processing" | "ready" | "failed";
-  durationSeconds?: number;
+/**
+ * Video hosting. Only playback is implemented for now; uploads are done in the
+ * provider's own dashboard or tools until the admin area exists.
+ */
+export interface VideoProvider {
+  /**
+   * A short-lived URL of the provider's embeddable player for one video. Call only
+   * after the server has checked that the user may watch the lesson.
+   */
+  createPlayback(providerAssetId: string, options: { expiresInSeconds: number }): Promise<VideoPlayback>;
 }
 
-export interface VideoProvider {
-  /** A one-time URL the admin uploads a video file to directly. */
-  createUpload(): Promise<{ providerAssetId: string; uploadUrl: string }>;
-  getStatus(providerAssetId: string): Promise<VideoAssetStatus>;
-  /**
-   * A short-lived playback credential. Call only after the server has checked that
-   * the user may watch the lesson.
-   */
-  createPlaybackToken(
-    providerAssetId: string,
-    options: { expiresInSeconds: number },
-  ): Promise<{ playbackUrl: string; expiresAt: Date }>;
-  deleteAsset(providerAssetId: string): Promise<void>;
+export interface VideoPlayback {
+  /** Player page to load in an <iframe>. Contains the credential: do not cache or log it. */
+  embedUrl: string;
+  expiresAt: Date;
 }

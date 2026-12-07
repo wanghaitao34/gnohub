@@ -13,4 +13,4 @@ export type {
   PaymentProvider,
 } from "./payment";
 export type { StorageProvider } from "./storage";
-export type { VideoAssetStatus, VideoProvider } from "./video";
+export type { VideoPlayback, VideoProvider } from "./video";

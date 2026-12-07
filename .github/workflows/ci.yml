@@ -31,6 +31,13 @@ jobs:
         run: docker compose up -d --wait
       - name: Load development auth and Stripe test settings
         run: grep -E '^(SUPABASE_(PUBLISHABLE|SECRET)_KEY|STRIPE_[A-Z_]+)=' .env.example >> "$GITHUB_ENV"
+      - name: Create a throwaway Cloudflare Stream signing key for tests
+        run: |
+          {
+            echo "CLOUDFLARE_STREAM_CUSTOMER_CODE=test"
+            echo "CLOUDFLARE_STREAM_KEY_ID=test"
+            echo "CLOUDFLARE_STREAM_KEY_PEM=$(openssl genrsa 2048 2>/dev/null | base64 -w0)"
+          } >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
