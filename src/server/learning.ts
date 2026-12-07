@@ -21,7 +21,11 @@ export type LessonPlayback =
   | { state: "sign-in" | "locked" | "no-video" };
 
 /** Checks the current visitor's access on the server, then issues a short-lived player URL. */
-export async function getLessonPlayback(courseId: string, lessonId: string): Promise<LessonPlayback> {
+export async function getLessonPlayback(
+  courseId: string,
+  lessonId: string,
+  captionLanguage?: string,
+): Promise<LessonPlayback> {
   const user = await getCurrentUser();
   const decision = await checkPlayback(db, { courseId, lessonId, userId: user?.id ?? null });
   if (!decision.allowed) {
@@ -30,6 +34,7 @@ export async function getLessonPlayback(courseId: string, lessonId: string): Pro
   if (decision.provider !== region.providers.video) return { state: "no-video" };
   const playback = await videoProvider(decision.provider).createPlayback(decision.providerAssetId, {
     expiresInSeconds: PLAYBACK_TTL_SECONDS,
+    captionLanguage,
   });
   return { state: "ready", playback };
 }
