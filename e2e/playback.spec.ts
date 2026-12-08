@@ -4,7 +4,7 @@ import { mailpit, signIn, uniqueEmail } from "./helpers";
 
 /**
  * Lesson playback: the server decides who may watch before it issues a signed
- * Cloudflare Stream HLS URL (the stream itself is stubbed). Needs the services
+ * Cloudflare Stream player URL (the player itself is stubbed). Needs the services
  * in compose.yaml and CLOUDFLARE_STREAM_* test values (see .github/workflows/ci.yml).
  */
 const databaseUrl = process.env.DATABASE_URL;
@@ -17,7 +17,7 @@ test("preview lessons play for everyone, other lessons only for students", async
   const project = test.info().project.name;
   const email = uniqueEmail("student", project);
   await page.route("https://*.cloudflarestream.com/**", (route) =>
-    route.fulfill({ status: 404, body: "" }),
+    route.fulfill({ contentType: "text/html", body: "<p>Stream player (test)</p>" }),
   );
 
   const lessons = await sql<{ id: string; course_id: string; is_preview: boolean }[]>`
@@ -31,10 +31,10 @@ test("preview lessons play for everyone, other lessons only for students", async
     returning id`;
   await sql`update lessons set video_asset_id = ${video.id} where id in ${sql([preview.id, paid.id])}`;
 
-  const player = page.locator('hls-video[src^="https://customer-"]');
+  const player = page.locator('iframe[src^="https://customer-"]');
 
   await page.goto(`/en/courses/ai-literacy/lessons/${preview.id}`);
-  await expect(player).toHaveAttribute("src", /cloudflarestream\.com\/[\w-]+\.[\w-]+\.[\w-]+\/manifest\/video\.m3u8$/);
+  await expect(player).toHaveAttribute("src", /cloudflarestream\.com\/[\w-]+\.[\w-]+\.[\w-]+\/iframe\?defaultTextTrack=zh$/);
   const outline = page.getByRole("navigation", { name: "Course content" });
   await expect(outline.getByText("Preview").first()).toBeVisible();
 
@@ -56,8 +56,11 @@ test("preview lessons play for everyone, other lessons only for students", async
   // Students already have every lesson, so nothing is marked as a preview.
   await expect(outline.getByText("Preview")).toHaveCount(0);
 
-  // Our own player: a pointer over the progress bar, and the stream's captions.
-  await expect(page.locator("media-time-range").filter({ visible: true })).toHaveCSS("cursor", "pointer");
+  // Moving to another lesson unloads the hidden one's player, so its sound stops.
+  await outline.locator("details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+  await outline.locator(`a[href$="/lessons/${preview.id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/lessons/${preview.id}$`));
+  await expect(page.locator('iframe[src="about:blank"]')).toHaveCount(1);
 
   // The course page now leads straight to the first lesson.
   await page.goto("/en/courses/ai-literacy");

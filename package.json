@@ -18,8 +18,6 @@
   "dependencies": {
     "@supabase/auth-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
-    "hls-video-element": "^1.5.12",
-    "media-chrome": "^4.19.5",
     "next": "16.5.0",
     "next-intl": "^4.16.3",
     "postgres": "^4.2.0",
