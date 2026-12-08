@@ -347,3 +347,25 @@ export const accessPasses = pgTable(
     uniqueIndex("access_passes_code_user").on(t.redeemCodeId, t.userId),
   ],
 ).enableRLS();
+
+/**
+ * Where a person is in each lesson: the last position reached and, once they have
+ * watched (nearly) all of it, when they finished. One row per person and lesson,
+ * written while they watch. Personal data: removed with the account.
+ */
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    positionSeconds: integer("position_seconds").notNull().default(0),
+    /** Set once and kept, even if the lesson is watched again from the start. */
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lessonId] }), index("lesson_progress_user_updated").on(t.userId, t.updatedAt)],
+).enableRLS();

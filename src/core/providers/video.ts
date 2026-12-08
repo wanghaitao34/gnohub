@@ -13,6 +13,8 @@ export interface VideoProvider {
       expiresInSeconds: number;
       /** BCP 47 code of the caption track to show by default, e.g. the course language. */
       captionLanguage?: string;
+      /** Where playback starts, in seconds, e.g. where the learner left off. */
+      startAtSeconds?: number;
     },
   ): Promise<VideoPlayback>;
 }

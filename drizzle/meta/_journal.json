@@ -78,6 +78,13 @@
       "when": 1796723375044,
       "tag": "0010_permanent_passes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796728489198,
+      "tag": "0011_lesson_progress",
+      "breakpoints": true
     }
   ]
 }

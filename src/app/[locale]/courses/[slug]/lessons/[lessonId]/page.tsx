@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PreviewBadge } from "@/components/course/preview-badge";
+import { CourseFinishedSeed } from "@/components/learn/finished-seed-server";
+import { FinishedCount, LessonStatusIcon } from "@/components/learn/progress-marks";
 import { StreamFrame } from "@/components/learn/stream-frame";
 import { LearnHeader } from "@/components/learn-header";
 import { buttonClasses } from "@/components/ui/button";
@@ -52,6 +54,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
   const totalMinutes = Math.round(course.durationSeconds / 60);
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
   const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
+  const lessonIds = course.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
 
   return (
     <>
@@ -61,7 +64,14 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
           <section className="bg-black">
             <div className="relative mx-auto aspect-video max-h-[calc(100dvh-9rem)] w-full overflow-hidden text-white">
               <Suspense fallback={<PlayerShell />}>
-                <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} />
+                <Player
+                  courseId={course.id}
+                  lessonId={lesson.id}
+                  captionLanguage={course.courseLanguage}
+                  durationSeconds={lesson.durationSeconds}
+                  title={lesson.title}
+                  path={lessonHref(lesson.id)}
+                />
               </Suspense>
             </div>
           </section>
@@ -90,58 +100,10 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
           </div>
         </div>
 
-        <nav
-          aria-label={t("courseContent")}
-          className="border-line mt-8 border-t lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto lg:border-t-0 lg:border-l"
-        >
-          <h2 className="border-line bg-paper sticky top-0 z-10 border-b px-5 py-4 text-sm font-semibold dark:bg-[#111215]">{t("courseContent")}</h2>
-          <ol>
-            {course.chapters.map((ch, ci) => {
-              const seconds = ch.lessons.reduce((sum, l) => sum + l.durationSeconds, 0);
-              return (
-                <li key={ch.id} className="border-line border-b">
-                  <details open={ch.id === lesson.chapter.id} className="group">
-                    <summary className="hover:bg-soft flex cursor-pointer list-none items-start gap-3 px-5 py-3.5 dark:hover:bg-white/5 [&::-webkit-details-marker]:hidden">
-                      <span className="flex-1">
-                        <span className="block text-sm font-semibold">{tc("chapterTitle", { number: ci + 1, title: ch.title })}</span>
-                        <span className="text-mute mt-0.5 block text-xs">
-                          {t("chapterMeta", { count: ch.lessons.length, minutes: Math.round(seconds / 60) })}
-                        </span>
-                      </span>
-                      <Chevron />
-                    </summary>
-                    <ol className="pb-2">
-                      {ch.lessons.map((l) => {
-                        const current = l.id === lesson.id;
-                        return (
-                          <li key={l.id}>
-                            <Link
-                              href={lessonHref(l.id)}
-                              aria-current={current ? "page" : undefined}
-                              className="hover:bg-soft flex gap-3 px-5 py-2.5 text-sm aria-[current=page]:bg-accent/8 dark:hover:bg-white/5"
-                            >
-                              <PlayIcon active={current} />
-                              <span className="min-w-0 flex-1">
-                                <span className={current ? "text-accent font-semibold" : undefined}>{l.title}</span>
-                                <span className="text-mute mt-0.5 flex items-center gap-2 text-xs tabular-nums">
-                                  {current ? <span className="sr-only">{t("current")}</span> : null}
-                                  {mmss(l.durationSeconds)}
-                                  {l.isPreview ? (
-                                    <PreviewBadge label={tc("preview")} className="text-accent font-medium" />
-                                  ) : null}
-                                </span>
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </details>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+        <CourseOutline course={course} currentLessonId={lesson.id} currentChapterId={lesson.chapter.id} />
+        <Suspense fallback={null}>
+          <CourseFinishedSeed courseId={course.id} lessonIds={lessonIds} />
+        </Suspense>
 
         {/* On phones the outline (above) comes right after the lesson, before the overview. */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
@@ -194,12 +156,75 @@ function Chevron() {
   );
 }
 
-function PlayIcon({ active }: { active: boolean }) {
+/** The course outline; finished lessons are ticked off in the browser (see CourseFinishedSeed). */
+async function CourseOutline({
+  course,
+  currentLessonId,
+  currentChapterId,
+}: {
+  course: CourseDetail;
+  currentLessonId: string;
+  currentChapterId: string;
+}) {
+  const [t, tc] = await Promise.all([getTranslations("Lesson"), getTranslations("Course")]);
+  const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
+  const lessonIds = course.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" className={`mt-0.5 shrink-0 ${active ? "text-accent" : "text-mute"}`}>
-      <circle cx="10" cy="10" r="8.5" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.3" />
-      <path d="M8.3 6.8v6.4l5-3.2z" fill={active ? "#fff" : "currentColor"} />
-    </svg>
+    <nav
+      aria-label={t("courseContent")}
+      className="border-line mt-8 border-t lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-h-dvh lg:self-start lg:overflow-y-auto lg:border-t-0 lg:border-l"
+    >
+      <h2 className="border-line bg-paper sticky top-0 z-10 flex items-baseline justify-between gap-3 border-b px-5 py-4 text-sm font-semibold dark:bg-[#111215]">
+        {t("courseContent")}
+        <FinishedCount lessonIds={lessonIds} label={t.raw("finishedCount") as string} />
+      </h2>
+      <ol>
+        {course.chapters.map((ch, ci) => {
+          const seconds = ch.lessons.reduce((sum, l) => sum + l.durationSeconds, 0);
+          return (
+            <li key={ch.id} className="border-line border-b">
+              <details open={ch.id === currentChapterId} className="group">
+                <summary className="hover:bg-soft flex cursor-pointer list-none items-start gap-3 px-5 py-3.5 dark:hover:bg-white/5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">
+                    <span className="block text-sm font-semibold">{tc("chapterTitle", { number: ci + 1, title: ch.title })}</span>
+                    <span className="text-mute mt-0.5 block text-xs">
+                      {t("chapterMeta", { count: ch.lessons.length, minutes: Math.round(seconds / 60) })}
+                    </span>
+                  </span>
+                  <Chevron />
+                </summary>
+                <ol className="pb-2">
+                  {ch.lessons.map((l) => {
+                    const current = l.id === currentLessonId;
+                    return (
+                      <li key={l.id}>
+                        <Link
+                          href={lessonHref(l.id)}
+                          aria-current={current ? "page" : undefined}
+                          className="hover:bg-soft flex gap-3 px-5 py-2.5 text-sm aria-[current=page]:bg-accent/8 dark:hover:bg-white/5"
+                        >
+                          <LessonStatusIcon lessonId={l.id} active={current} finishedLabel={t("finished")} />
+                          <span className="min-w-0 flex-1">
+                            <span className={current ? "text-accent font-semibold" : undefined}>{l.title}</span>
+                            <span className="text-mute mt-0.5 flex items-center gap-2 text-xs tabular-nums">
+                              {current ? <span className="sr-only">{t("current")}</span> : null}
+                              {mmss(l.durationSeconds)}
+                              {l.isPreview ? (
+                                <PreviewBadge label={tc("preview")} className="text-accent font-medium" />
+                              ) : null}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
@@ -212,6 +237,7 @@ async function Player({
   courseId,
   lessonId,
   captionLanguage,
+  durationSeconds,
   title,
   path,
 }: {
@@ -219,13 +245,14 @@ async function Player({
   lessonId: string;
   /** Captions in the language the course is taught in are shown by default. */
   captionLanguage: string;
+  durationSeconds: number;
   title: string;
   path: string;
 }) {
-  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, captionLanguage)]);
+  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, { captionLanguage, durationSeconds })]);
 
   if (result.state === "ready") {
-    return <StreamFrame src={result.playback.embedUrl} title={title} />;
+    return <StreamFrame src={result.playback.embedUrl} title={title} progress={result.tracked ? { courseId, lessonId } : undefined} />;
   }
 
   const copy = {
