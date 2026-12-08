@@ -85,6 +85,13 @@
       "when": 1796728489198,
       "tag": "0011_lesson_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796732698692,
+      "tag": "0012_workbuddy_basics_course",
+      "breakpoints": true
     }
   ]
 }
