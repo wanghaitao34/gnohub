@@ -2,7 +2,7 @@
 
 import type HlsVideoElement from "hls-video-element";
 import HlsVideo from "hls-video-element/react";
-import type { MediaControlBar as MediaControlBarElement, MediaController as MediaControllerElement } from "media-chrome";
+import type { MediaController as MediaControllerElement } from "media-chrome";
 import "media-chrome/lang/zh-CN";
 import {
   MediaCaptionsButton,
@@ -11,6 +11,7 @@ import {
   MediaFullscreenButton,
   MediaLoadingIndicator,
   MediaMuteButton,
+  MediaPipButton,
   MediaPlayButton,
   MediaPlaybackRateButton,
   MediaTimeDisplay,
@@ -18,15 +19,17 @@ import {
   MediaVolumeRange,
 } from "media-chrome/react";
 import { useLocale } from "next-intl";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+/** Hides the browser's own caption rendering: we draw captions ourselves so they can move. */
+const HIDE_NATIVE_CUES = "video::cue { color: transparent; background: transparent; text-shadow: none; }";
 
 /**
- * Our own player around the provider's HLS stream, so its controls look and
- * behave like the rest of the site (a pointer over the progress bar, our
- * colours, the interface language).
- *
- * Captions sit low while the controls are hidden and move up above the
- * progress bar whenever the controls show, also in full screen.
+ * Our own player around the provider's HLS stream: floating controls over a soft
+ * gradient, a thin progress bar that grows on hover, a pointer cursor on every
+ * control, and captions drawn by us so they sit low while the controls are
+ * hidden and glide up above them when the controls show, in every browser and
+ * in full screen.
  *
  * With Cache Components, Next.js keeps the previous lesson mounted but hidden
  * after a navigation, so the video is paused whenever its lesson is hidden.
@@ -35,53 +38,67 @@ export default function LessonPlayerClient({ src, title }: { src: string; title:
   const locale = useLocale();
   const video = useRef<HlsVideoElement>(null);
   const controller = useRef<MediaControllerElement>(null);
-  const bar = useRef<MediaControlBarElement>(null);
+  const [controlsShown, setControlsShown] = useState(true);
+  const [caption, setCaption] = useState<string[]>([]);
 
   useLayoutEffect(() => {
     const media = video.current;
     return () => media?.pause();
   }, []);
 
+  // Controls are shown while the viewer is active or the video is paused.
   useEffect(() => {
     const root = controller.current;
+    if (!root) return;
+    const update = () => setControlsShown(!root.hasAttribute("userinactive") || root.hasAttribute("mediapaused"));
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ["userinactive", "mediapaused"] });
+    update();
+    return () => observer.disconnect();
+  }, []);
+
+  // Mirrors the cues of the caption track that is turned on into our own caption layer.
+  useEffect(() => {
     const media = video.current;
-    if (!root || !media) return;
+    if (!media) return;
     const tracks = media.textTracks;
+    const native = media.nativeEl as HTMLVideoElement | undefined;
+    const style = document.createElement("style");
+    style.textContent = HIDE_NATIVE_CUES;
+    media.shadowRoot?.append(style);
 
-    const place = () => {
-      const controlsShown = !root.hasAttribute("userinactive") || root.hasAttribute("mediapaused");
-      // Browsers size a caption line at about 5% of the video's height.
-      const lineHeight = Math.max(root.clientHeight * 0.05, 1);
-      const lift = controlsShown ? Math.ceil((bar.current?.offsetHeight ?? 0) / lineHeight) + 1 : 0;
-      for (const track of Array.from(tracks)) {
-        for (const cue of Array.from(track.cues ?? [])) {
-          if (!(cue instanceof VTTCue)) continue;
-          cue.snapToLines = true;
-          cue.line = lift ? -(lift + 1) : "auto";
-        }
-      }
+    const render = () => {
+      const showing = Array.from(tracks).find((t) => t.mode === "showing");
+      const lines = Array.from(showing?.activeCues ?? []).flatMap((cue) =>
+        (cue as VTTCue).text.replace(/<[^>]+>/g, "").split("\n"),
+      );
+      setCaption(lines.filter(Boolean));
     };
-
     const watched = new Set<TextTrack>();
     const watch = () => {
       for (const track of Array.from(tracks)) {
         if (watched.has(track)) continue;
         watched.add(track);
-        track.addEventListener("cuechange", place);
+        track.addEventListener("cuechange", render);
       }
-      place();
+      render();
     };
+    // iPhone plays full screen in the system player: let it draw the captions there.
+    const nativeFullscreenOn = () => style.remove();
+    const nativeFullscreenOff = () => media.shadowRoot?.append(style);
 
-    const observer = new MutationObserver(place);
-    observer.observe(root, { attributes: true, attributeFilter: ["userinactive", "mediapaused"] });
     tracks.addEventListener("addtrack", watch);
-    window.addEventListener("resize", place);
+    tracks.addEventListener("change", render);
+    native?.addEventListener("webkitbeginfullscreen", nativeFullscreenOn);
+    native?.addEventListener("webkitendfullscreen", nativeFullscreenOff);
     watch();
     return () => {
-      observer.disconnect();
       tracks.removeEventListener("addtrack", watch);
-      window.removeEventListener("resize", place);
-      for (const track of watched) track.removeEventListener("cuechange", place);
+      tracks.removeEventListener("change", render);
+      native?.removeEventListener("webkitbeginfullscreen", nativeFullscreenOn);
+      native?.removeEventListener("webkitendfullscreen", nativeFullscreenOff);
+      for (const track of watched) track.removeEventListener("cuechange", render);
+      style.remove();
     };
   }, [src]);
 
@@ -90,19 +107,36 @@ export default function LessonPlayerClient({ src, title }: { src: string; title:
       ref={controller}
       lang={locale}
       defaultSubtitles
-      className="absolute inset-0 h-full w-full"
-      style={{ "--media-cursor": "pointer", "--media-accent-color": "#3D5AFE" } as React.CSSProperties}
+      className="gh-player absolute inset-0 h-full w-full"
     >
       <HlsVideo ref={video} slot="media" src={src} crossOrigin="" playsInline aria-label={title} className="h-full w-full" />
+
+      {/* Fades in with the controls so white icons read on any frame. */}
+      <div aria-hidden="true" className="gh-player-scrim" />
+
       <MediaLoadingIndicator slot="centered-chrome" noAutohide />
-      <MediaControlBar ref={bar}>
+      <MediaPlayButton slot="centered-chrome" className="gh-player-big-play" />
+
+      <div {...{ noautohide: "" }} aria-hidden="true" className="gh-player-captions" data-raised={controlsShown ? "" : undefined}>
+        {caption.length ? (
+          <p>
+            {caption.map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
+          </p>
+        ) : null}
+      </div>
+
+      <MediaTimeRange className="gh-player-progress" />
+      <MediaControlBar className="gh-player-bar">
         <MediaPlayButton />
         <MediaMuteButton />
-        <MediaVolumeRange />
-        <MediaTimeRange />
-        <MediaTimeDisplay showDuration />
+        <MediaVolumeRange className="gh-player-volume" />
+        <MediaTimeDisplay showDuration className="gh-player-time" />
+        <span className="flex-1" />
+        <MediaPlaybackRateButton rates={[0.75, 1, 1.25, 1.5, 2]} />
         <MediaCaptionsButton />
-        <MediaPlaybackRateButton />
+        <MediaPipButton />
         <MediaFullscreenButton />
       </MediaControlBar>
     </MediaController>
