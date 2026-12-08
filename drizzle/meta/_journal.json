@@ -57,6 +57,20 @@
       "when": 1796703589323,
       "tag": "0007_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796722948760,
+      "tag": "0008_ai_ppt_course",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796722949316,
+      "tag": "0009_codex_basics_course",
+      "breakpoints": true
     }
   ]
 }
