@@ -57,6 +57,9 @@ test("sign up, set preferences, sign out, sign back in and delete the account", 
   await expect(page).toHaveURL(/\/en\/account$/);
   await expect(page.getByLabel("Market")).toHaveValue("HK");
 
+  // The way out is a quiet link that has to be opened first.
+  await expect(page.getByRole("button", { name: "Delete my account" })).toBeHidden();
+  await page.getByText("Delete account", { exact: true }).click();
   await page.getByRole("button", { name: "Delete my account" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Tick the box to confirm.");
   await page.getByLabel("I understand that my account will be permanently deleted.").check();
