@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { isAdminUser } from "@/server/admin";
 import { getCurrentUser } from "@/server/auth/session";
 
 const linkClass = {
@@ -11,9 +12,16 @@ const linkClass = {
 export async function UserNav({ tone = "light" }: { tone?: "light" | "dark" }) {
   const [t, user] = await Promise.all([getTranslations("Header"), getCurrentUser()]);
   return user ? (
-    <Link href="/account" className={linkClass[tone]}>
-      {t("account")}
-    </Link>
+    <>
+      {isAdminUser(user) ? (
+        <Link href="/admin" className={linkClass[tone]}>
+          {t("admin")}
+        </Link>
+      ) : null}
+      <Link href="/account" className={linkClass[tone]}>
+        {t("account")}
+      </Link>
+    </>
   ) : (
     <Link href="/sign-in" className={linkClass[tone]}>
       {t("signIn")}

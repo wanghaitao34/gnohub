@@ -4,13 +4,14 @@ import { hasAccess } from "@/core/commerce/commerce";
 import { hasAllAccess, parseEmailList } from "@/core/learning/all-access";
 import type { AuthUser } from "@/core/providers/auth";
 import { db } from "@/db/client";
+import { isAdminUser } from "@/server/admin";
 import { getCurrentUser } from "@/server/auth/session";
 
-/** Test and staff accounts that may watch every course (ALL_ACCESS_EMAILS, comma separated). */
+/** Test and staff accounts that may watch every course (ALL_ACCESS_EMAILS, comma separated). Admins may too. */
 const allAccessEmails = parseEmailList(process.env.ALL_ACCESS_EMAILS);
 
 export function isAllAccessUser(user: AuthUser | null): boolean {
-  return !!user && hasAllAccess(user.email, allAccessEmails);
+  return !!user && (hasAllAccess(user.email, allAccessEmails) || isAdminUser(user));
 }
 
 /** Whether the user may watch every lesson of the course: on the all-access list or enrolled. */

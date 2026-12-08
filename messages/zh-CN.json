@@ -8,7 +8,8 @@
     "courses": "全部课程",
     "myLearning": "我的学习",
     "signIn": "登录",
-    "account": "账户"
+    "account": "账户",
+    "admin": "管理后台"
   },
   "Home": {
     "headline": "创造更多，成就更多",
@@ -172,5 +173,141 @@
     "statLessons": "课时",
     "statDuration": "总时长",
     "statLanguage": "语言"
+  },
+  "Admin": {
+    "title": "管理后台",
+    "loading": "加载中…",
+    "nav": {
+      "courses": "课程",
+      "users": "用户",
+      "orders": "订单",
+      "site": "返回网站"
+    },
+    "status": {
+      "draft": "草稿",
+      "published": "已发布"
+    },
+    "orderStatus": {
+      "all": "全部",
+      "pending": "待支付",
+      "paid": "已支付",
+      "failed": "失败",
+      "refunded": "已退款"
+    },
+    "form": {
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "create": "创建",
+      "add": "添加",
+      "delete": "删除",
+      "confirmDelete": "确认删除",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "optional": "可不填"
+    },
+    "errors": {
+      "invalid-slug": "网址只能用小写字母、数字和单个连字符，例如 ai-literacy。",
+      "slug-taken": "这个网址已被其他课程使用。",
+      "invalid-field": "有选项不正确，请检查后重试。",
+      "missing-title": "请填写{locale}标题；其他语言要么留空，要么填写标题。",
+      "missing-instructor": "请填写讲师名字。",
+      "invalid-price": "价格格式不对，例如 29 或 29.99；只有填了售价才能填划线价。",
+      "compare-at-too-low": "划线价要高于售价。",
+      "invalid-duration": "时长格式不对，例如 7:05 或 1:02:03。",
+      "invalid-video": "视频 ID 应为 32 位字母数字，可在 Cloudflare Stream 中复制。",
+      "not-empty": "章节里还有课时，请先删除或移走课时。",
+      "not-found": "找不到这门课程，可能已被删除。"
+    },
+    "courses": {
+      "title": "课程",
+      "new": "新建课程",
+      "empty": "还没有课程。",
+      "columns": {
+        "title": "课程",
+        "status": "状态",
+        "lessons": "课时",
+        "price": "价格（{market}）",
+        "updated": "更新时间"
+      },
+      "notForSale": "未定价"
+    },
+    "newCourse": {
+      "title": "新建课程",
+      "lead": "先填基本信息，课程会以草稿保存，不会出现在网站上。之后可以继续补充介绍、价格和章节。"
+    },
+    "course": {
+      "back": "全部课程",
+      "view": "在网站上查看",
+      "settings": "基本信息",
+      "slug": "网址",
+      "slugHint": "课程页地址 /courses/网址，改了以后旧链接会失效。",
+      "status": "状态",
+      "statusHint": "草稿不会出现在网站上。已发布的课程还需要有价格才会显示。",
+      "category": "分类",
+      "level": "难度",
+      "courseLanguage": "授课语言",
+      "courseLanguageHint": "语言代码，例如 zh、en。",
+      "instructorName": "讲师",
+      "featured": "在首页推荐",
+      "texts": "介绍文字（{locale}）",
+      "textsHint": "除默认语言外可整块留空，网站会显示默认语言的内容。",
+      "courseTitle": "标题",
+      "subtitle": "一句话简介",
+      "description": "课程介绍",
+      "instructorTitle": "讲师头衔",
+      "outcomes": "你将学到",
+      "outcomesHint": "每行一条。",
+      "prices": "价格",
+      "pricesHint": "售价填 0 为免费；留空表示在该市场不出售。改价不会影响已经下的订单。",
+      "amount": "售价",
+      "compareAt": "划线价",
+      "outline": "章节与课时",
+      "outlineHint": "改动保存后会立刻显示在网站上。",
+      "chapter": "第 {number} 章",
+      "chapterTitle": "章节标题（{locale}）",
+      "addChapter": "添加章节",
+      "lessonTitle": "课时标题（{locale}）",
+      "addLesson": "添加课时",
+      "duration": "时长",
+      "durationHint": "例如 7:05",
+      "preview": "免费试看",
+      "videoId": "视频 ID",
+      "videoIdHint": "Cloudflare Stream 中视频的 ID；留空表示还没有视频。",
+      "noVideo": "无视频",
+      "hasVideo": "有视频",
+      "deleteLessonHint": "删除后无法恢复。视频本身仍保存在 Cloudflare Stream。",
+      "noLessons": "这一章还没有课时。",
+      "titleIn": "标题（{locale}）"
+    },
+    "users": {
+      "title": "用户",
+      "search": "搜索邮箱或名字",
+      "searchButton": "搜索",
+      "empty": "没有找到用户。",
+      "limit": "只显示最近的 {count} 个。",
+      "columns": {
+        "email": "邮箱 / 手机",
+        "name": "名字",
+        "market": "市场",
+        "courses": "已拥有课程",
+        "paidOrders": "已支付订单",
+        "joined": "注册时间"
+      }
+    },
+    "orders": {
+      "title": "订单",
+      "empty": "没有订单。",
+      "limit": "只显示最近的 {count} 个。",
+      "deleted": "已注销用户",
+      "columns": {
+        "created": "下单时间",
+        "buyer": "买家",
+        "course": "课程",
+        "amount": "金额",
+        "status": "状态",
+        "payment": "支付单号"
+      }
+    }
   }
 }

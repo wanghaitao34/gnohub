@@ -21,6 +21,8 @@ jobs:
       # Local auth server from compose.yaml; the keys are signed with its development-only secret.
       SUPABASE_AUTH_URL: http://localhost:9999
       MAILPIT_URL: http://localhost:8025
+      # Back-office accounts used by e2e/admin.spec.ts.
+      ADMIN_EMAILS: admin-desktop@example.com,admin-mobile@example.com
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
