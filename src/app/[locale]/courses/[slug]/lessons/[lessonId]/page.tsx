@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PreviewBadge } from "@/components/course/preview-badge";
-import { StreamFrame } from "@/components/learn/stream-frame";
+import { LessonPlayer } from "@/components/learn/lesson-player";
 import { LearnHeader } from "@/components/learn-header";
 import { buttonClasses } from "@/components/ui/button";
 import type { CourseDetail } from "@/core/catalog/types";
@@ -62,7 +62,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
           <section className="bg-black">
             <div className="relative mx-auto aspect-video max-h-[calc(100dvh-9rem)] w-full overflow-hidden text-white">
               <Suspense fallback={<PlayerShell />}>
-                <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
+                <Player courseId={course.id} lessonId={lesson.id} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
               </Suspense>
             </div>
           </section>
@@ -212,23 +212,20 @@ function PlayerShell({ children }: { children?: React.ReactNode }) {
 async function Player({
   courseId,
   lessonId,
-  captionLanguage,
   title,
   path,
   slug,
 }: {
   courseId: string;
   lessonId: string;
-  /** Captions in the language the course is taught in are shown by default. */
-  captionLanguage: string;
   title: string;
   path: string;
   slug: string;
 }) {
-  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, captionLanguage)]);
+  const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId)]);
 
   if (result.state === "ready") {
-    return <StreamFrame src={result.playback.embedUrl} title={title} />;
+    return <LessonPlayer src={result.playback.hlsUrl} title={title} />;
   }
 
   const copy = {
