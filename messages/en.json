@@ -8,7 +8,8 @@
     "courses": "Courses",
     "myLearning": "My learning",
     "signIn": "Sign in",
-    "account": "Account"
+    "account": "Account",
+    "admin": "Admin"
   },
   "Home": {
     "headline": "Create more. Achieve more.",
@@ -172,5 +173,141 @@
     "statLessons": "Lessons",
     "statDuration": "Length",
     "statLanguage": "Language"
+  },
+  "Admin": {
+    "title": "Admin",
+    "loading": "Loading…",
+    "nav": {
+      "courses": "Courses",
+      "users": "Users",
+      "orders": "Orders",
+      "site": "Back to site"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "orderStatus": {
+      "all": "All",
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded"
+    },
+    "form": {
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "create": "Create",
+      "add": "Add",
+      "delete": "Delete",
+      "confirmDelete": "Confirm delete",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "optional": "Optional"
+    },
+    "errors": {
+      "invalid-slug": "Use lowercase letters, digits and single hyphens only, e.g. ai-literacy.",
+      "slug-taken": "Another course already uses this address.",
+      "invalid-field": "Some options are not valid. Please check and try again.",
+      "missing-title": "Enter the {locale} title. Other languages are either left blank or need a title.",
+      "missing-instructor": "Enter the instructor's name.",
+      "invalid-price": "Enter prices like 29 or 29.99. A compare-at price needs a price.",
+      "compare-at-too-low": "The compare-at price must be higher than the price.",
+      "invalid-duration": "Enter a length like 7:05 or 1:02:03.",
+      "invalid-video": "A video ID is 32 letters and digits; copy it from Cloudflare Stream.",
+      "not-empty": "This chapter still has lessons. Delete or move them first.",
+      "not-found": "This course no longer exists."
+    },
+    "courses": {
+      "title": "Courses",
+      "new": "New course",
+      "empty": "No courses yet.",
+      "columns": {
+        "title": "Course",
+        "status": "Status",
+        "lessons": "Lessons",
+        "price": "Price ({market})",
+        "updated": "Updated"
+      },
+      "notForSale": "No price"
+    },
+    "newCourse": {
+      "title": "New course",
+      "lead": "Start with the basics. The course is saved as a draft and stays hidden from the site; add the description, prices and chapters next."
+    },
+    "course": {
+      "back": "All courses",
+      "view": "View on site",
+      "settings": "Settings",
+      "slug": "Address",
+      "slugHint": "The course page is /courses/address. Changing it breaks old links.",
+      "status": "Status",
+      "statusHint": "Drafts are hidden. A published course also needs a price to appear.",
+      "category": "Category",
+      "level": "Level",
+      "courseLanguage": "Taught in",
+      "courseLanguageHint": "Language code, e.g. zh or en.",
+      "instructorName": "Instructor",
+      "featured": "Feature on the home page",
+      "texts": "Description ({locale})",
+      "textsHint": "Any language but the default may be left blank; the site then shows the default language.",
+      "courseTitle": "Title",
+      "subtitle": "Subtitle",
+      "description": "Description",
+      "instructorTitle": "Instructor title",
+      "outcomes": "What you'll learn",
+      "outcomesHint": "One per line.",
+      "prices": "Prices",
+      "pricesHint": "0 means free; blank means not sold in that market. Price changes never affect existing orders.",
+      "amount": "Price",
+      "compareAt": "Compare-at",
+      "outline": "Chapters and lessons",
+      "outlineHint": "Changes show on the site as soon as they are saved.",
+      "chapter": "Chapter {number}",
+      "chapterTitle": "Chapter title ({locale})",
+      "addChapter": "Add chapter",
+      "lessonTitle": "Lesson title ({locale})",
+      "addLesson": "Add lesson",
+      "duration": "Length",
+      "durationHint": "e.g. 7:05",
+      "preview": "Free preview",
+      "videoId": "Video ID",
+      "videoIdHint": "The video's ID in Cloudflare Stream; blank if there is no video yet.",
+      "noVideo": "No video",
+      "hasVideo": "Video",
+      "deleteLessonHint": "This cannot be undone. The video itself stays in Cloudflare Stream.",
+      "noLessons": "No lessons in this chapter yet.",
+      "titleIn": "Title ({locale})"
+    },
+    "users": {
+      "title": "Users",
+      "search": "Search email or name",
+      "searchButton": "Search",
+      "empty": "No users found.",
+      "limit": "Showing the latest {count} only.",
+      "columns": {
+        "email": "Email / phone",
+        "name": "Name",
+        "market": "Market",
+        "courses": "Courses",
+        "paidOrders": "Paid orders",
+        "joined": "Joined"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "empty": "No orders.",
+      "limit": "Showing the latest {count} only.",
+      "deleted": "Deleted account",
+      "columns": {
+        "created": "Placed",
+        "buyer": "Buyer",
+        "course": "Course",
+        "amount": "Amount",
+        "status": "Status",
+        "payment": "Payment ID"
+      }
+    }
   }
 }
