@@ -1,0 +1,87 @@
+# One-off: copy the business data (public + drizzle schemas) from the old Supabase
+# project into gnohub-global, where sign-in lives. Runs when .github/db-move/MODE
+# changes on this branch: "check" only inspects both databases; "move" copies.
+# The old project is never written to. gnohub-global's earlier sample tables are
+# moved aside into backup_* schemas inside the same transaction as the copy.
+# Logs print project refs and row counts only, never row data.
+name: DB move
+
+on:
+  push:
+    branches: [claude/project-thread-rubkhl]
+    paths: [.github/db-move/MODE]
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    env:
+      OLD: ${{ secrets.OLD_DATABASE_URL }}
+      NEW: ${{ secrets.NEW_DATABASE_URL }}
+      OLD_REF: zeyetfbsrhzldohmgqfx
+      NEW_REF: hxnpyejpvmstiehkadrk
+      PG: docker run --rm -i --network host -v ${{ github.workspace }}/work:/work -w /work postgres:17
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check secrets point at the right projects
+        run: |
+          mkdir -p work && docker pull -q postgres:17
+          for v in OLD NEW; do
+            url="${!v}"; want_var="${v}_REF"; want="${!want_var}"
+            [ -n "$url" ] || { echo "$v secret is not set"; exit 1; }
+            echo "$url" | grep -q "$want" || { echo "$v does not point at project $want"; exit 1; }
+            echo "$v -> $want"
+          done
+      - name: Inspect both databases
+        run: |
+          OLD=${OLD/:6543\//:5432/}; NEW=${NEW/:6543\//:5432/}  # pg_dump needs the session pooler port
+          $PG psql "$OLD" -v ON_ERROR_STOP=1 -At -c "select 'old migrations: ' || count(*) from drizzle.__drizzle_migrations"
+          $PG psql "$NEW" -v ON_ERROR_STOP=1 -At -c "select 'new auth users: ' || count(*) from auth.users"
+          $PG psql "$OLD" -v ON_ERROR_STOP=1 -At -c "\copy (select id from public.users) to '/work/user_ids.csv' csv"
+          echo "old users: $(wc -l < work/user_ids.csv)"
+          $PG psql "$NEW" -v ON_ERROR_STOP=1 -At \
+            -c "create temp table ids(id uuid)" \
+            -c "\copy ids from '/work/user_ids.csv' csv" \
+            -c "select 'old users with no gnohub-global sign-in: ' || count(*) from ids where id not in (select id from auth.users)" | tee work/missing.txt
+          $PG psql "$NEW" -v ON_ERROR_STOP=1 -At -c "select 'new public tables before: ' || count(*) from information_schema.tables where table_schema='public'"
+          rm work/user_ids.csv
+      - name: Dump old project (public + drizzle)
+        run: |
+          OLD=${OLD/:6543\//:5432/}; NEW=${NEW/:6543\//:5432/}  # pg_dump needs the session pooler port
+          $PG pg_dump "$OLD" -Fc -n public -n drizzle --no-owner --no-privileges -f /work/old.dump
+          $PG pg_restore -l /work/old.dump | grep -vE 'SCHEMA - public |COMMENT - SCHEMA public ' > work/restore.list
+          $PG pg_restore -L /work/restore.list --no-owner --no-privileges -f /work/restore.sql /work/old.dump
+          echo "objects to restore: $(grep -cvE '^;' work/restore.list)"
+      - name: Copy into gnohub-global
+        run: |
+          mode=$(tr -d '[:space:]' < .github/db-move/MODE)
+          echo "mode: $mode"
+          [ "$mode" = "move" ] || { echo "check only, nothing written"; exit 0; }
+          grep -q ': 0$' work/missing.txt || { echo "some old users have no sign-in account; stopping"; exit 1; }
+          cat > work/aside.sql <<'SQL'
+          create schema backup_sample_20261208;
+          do $$ declare r record; begin
+            for r in select tablename from pg_tables where schemaname = 'public' loop
+              execute format('alter table public.%I set schema backup_sample_20261208', r.tablename);
+            end loop;
+            for r in select t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                     where n.nspname = 'public' and t.typtype = 'e' loop
+              execute format('alter type public.%I set schema backup_sample_20261208', r.typname);
+            end loop;
+          end $$;
+          alter schema drizzle rename to backup_drizzle_20261208;
+          SQL
+          $PG psql "$NEW" --single-transaction -v ON_ERROR_STOP=1 -q -f /work/aside.sql -f /work/restore.sql
+          echo "copied"
+      - name: Compare row counts
+        run: |
+          OLD=${OLD/:6543\//:5432/}; NEW=${NEW/:6543\//:5432/}  # pg_dump needs the session pooler port
+          q="select format('select %L || '': '' || count(*) from public.%I;', tablename, tablename) from pg_tables where schemaname='public' order by 1"
+          $PG psql "$OLD" -At -c "$q" | $PG psql "$OLD" -At > work/old.txt
+          $PG psql "$NEW" -At -c "$q" | $PG psql "$NEW" -At > work/new.txt
+          $PG psql "$OLD" -At -c "select 'drizzle migrations: ' || count(*) from drizzle.__drizzle_migrations" >> work/old.txt
+          $PG psql "$NEW" -At -c "select 'drizzle migrations: ' || count(*) from drizzle.__drizzle_migrations" >> work/new.txt
+          paste -d'|' work/old.txt work/new.txt | sed 's/^/old | new: /'
+          if diff -q work/old.txt work/new.txt; then echo "ROW COUNTS MATCH"; else echo "ROW COUNTS DIFFER"; fi
+      - name: Remove local files
+        if: always()
+        run: sudo rm -rf work
