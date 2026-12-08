@@ -50,7 +50,7 @@ Next.js 16（`src/proxy.ts`，原 middleware）+ TypeScript + Tailwind 4 + next-
 | 名字 | 用途 | 现状 |
 | --- | --- | --- |
 | `REGION` | `global` | 已配 |
-| `DATABASE_URL` | Postgres 连接串（敏感） | 已配，见下方“数据库”说明 |
+| `DATABASE_URL` | Postgres 连接串（敏感，Session pooler） | 已配，指向 gnohub-global |
 | `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` | Supabase Auth | 已配，指向 gnohub-global |
 | `SUPABASE_SECRET_KEY` | 服务端管理调用（如注销账号） | **未配** |
 | `CLOUDFLARE_STREAM_CUSTOMER_CODE` / `_KEY_ID` / `_KEY_PEM` | 视频签名播放 | 已配（PEM 为敏感值） |
@@ -70,8 +70,9 @@ Next.js 16（`src/proxy.ts`，原 middleware）+ TypeScript + Tailwind 4 + next-
 ## 数据库
 
 - 代码通过 `DATABASE_URL` 连 Postgres，所有表开了 RLS 且不配策略，只从服务端读写。
-- **现状要注意**：Vercel 的 `DATABASE_URL` 是 2026-12-05 配的，指向 HT 另一个 Supabase 账号下的项目（ref `zeyetfbsrhzldohmgqfx`），**不是** gnohub-global。也就是说现在登录用 gnohub-global，课程/订阅数据在另一个项目里。统一到 gnohub-global 是待办事项，改之前和 HT 确认。连接器看不到那个项目。
-- GitHub Actions 的 **Database** 工作流（手动触发）用仓库 secret `DATABASE_URL` 跑 migration，可选导入示例课程（只用于开发/预览库）。
+- 业务数据和登录都在 **gnohub-global** 一个项目里（2026-12-08 从旧项目 `zeyetfbsrhzldohmgqfx` 搬来，用户 id 与 auth.users 一一对应）。搬迁前 gnohub-global 里的示例表留在 `backup_sample_20261208`、`backup_drizzle_20261208` 两个 schema，可删。旧项目在 HT 另一个 Supabase 账号下、密码未知，作为备份保留；删不删单独问 HT。
+- 仓库是公开的，GitHub Actions 日志和 artifact 别人能看，不要在里面输出数据或上传备份。
+- GitHub Actions 的 **Database** 工作流（手动触发）用仓库 secret `DATABASE_URL`（目前未配）跑 migration，可选导入示例课程（只用于开发/预览库）。
 
 ## 视频
 
