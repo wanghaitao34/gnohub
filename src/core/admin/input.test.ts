@@ -32,7 +32,6 @@ const valid = {
   instructorName: "经本正一",
   "title.zh-CN": "AI 素养课",
   "outcomes.zh-CN": " 第一条 \n\n第二条\n",
-  "price.INTL": "29",
 };
 
 describe("admin input", () => {
@@ -84,10 +83,6 @@ describe("admin input", () => {
       expect(r.value.texts["zh-CN"]?.outcomes).toEqual(["第一条", "第二条"]);
       expect(r.value.texts.en).toBeNull();
       expect(r.value.featured).toBe(false);
-      expect(r.value.prices).toEqual([
-        { market: "INTL", currency: "USD", amountMinor: 2900, compareAtMinor: null },
-        { market: "HK", currency: "HKD", amountMinor: null, compareAtMinor: null },
-      ]);
     });
 
     it("requires a title in the default language, and in any other language that has text", () => {
@@ -95,13 +90,10 @@ describe("admin input", () => {
       expect(validateCourseForm(form({ ...valid, "subtitle.en": "Hi" }), region)).toEqual({ ok: false, error: "missing-title" });
     });
 
-    it("rejects bad slugs, unknown options and bad prices", () => {
+    it("rejects bad slugs and unknown options", () => {
       expect(validateCourseForm(form({ ...valid, slug: "AI 课" }), region)).toEqual({ ok: false, error: "invalid-slug" });
       expect(validateCourseForm(form({ ...valid, status: "archived" }), region)).toEqual({ ok: false, error: "invalid-field" });
       expect(validateCourseForm(form({ ...valid, instructorName: " " }), region)).toEqual({ ok: false, error: "missing-instructor" });
-      expect(validateCourseForm(form({ ...valid, "price.INTL": "2x" }), region)).toEqual({ ok: false, error: "invalid-price" });
-      expect(validateCourseForm(form({ ...valid, "price.INTL": "", "compareAt.INTL": "49" }), region)).toEqual({ ok: false, error: "invalid-price" });
-      expect(validateCourseForm(form({ ...valid, "compareAt.INTL": "29" }), region)).toEqual({ ok: false, error: "compare-at-too-low" });
     });
   });
 

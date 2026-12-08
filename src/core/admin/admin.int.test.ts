@@ -7,11 +7,10 @@ import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
-import { findOffer } from "@/core/commerce/commerce";
 import * as s from "@/db/schema";
 import * as admin from "./catalog";
 import type { CourseInput } from "./input";
-import { listOrders, listUsers } from "./people";
+import { listSubscriptions, listUsers } from "./people";
 
 const url = process.env.DATABASE_URL;
 
@@ -48,26 +47,19 @@ describe.skipIf(!url)("admin catalog", () => {
       "zh-CN": { title: "测试课程", subtitle: "副标题", description: "介绍", instructorTitle: "讲师", outcomes: ["一", "二"] },
       en: null,
     },
-    prices: [{ market: "INTL", currency: "USD", amountMinor: 2900, compareAtMinor: null }],
     ...over,
   });
 
   afterAll(async () => {
-    for (const id of courseIds) {
-      const items = await db.select().from(s.productItems).where(eq(s.productItems.courseId, id));
-      await db.delete(s.productItems).where(eq(s.productItems.courseId, id));
-      for (const i of items) await db.delete(s.products).where(eq(s.products.id, i.productId));
-      await db.delete(s.courses).where(eq(s.courses.id, id));
-    }
+    for (const id of courseIds) await db.delete(s.courses).where(eq(s.courses.id, id));
     await client.end();
   });
 
-  it("creates a draft that is not on sale and refuses a taken slug", async () => {
+  it("creates a draft and refuses a taken slug", async () => {
     const id = await newCourse();
     const loaded = await admin.getCourse(db, id);
     expect(loaded?.course.status).toBe("draft");
     expect(loaded?.texts["zh-CN"]?.title).toBe("测试课程");
-    expect(await findOffer(db, id, "INTL")).toBeNull();
 
     const again = await admin.createCourse(db, {
       slug: loaded!.course.slug,
@@ -81,38 +73,21 @@ describe.skipIf(!url)("admin catalog", () => {
     expect(again).toEqual({ ok: false, error: "slug-taken" });
   });
 
-  it("saves the course, publishes it once and keeps old prices when the price changes", async () => {
+  it("saves the course and publishes it once", async () => {
     const id = await newCourse();
     const first = input();
     expect(await admin.updateCourse(db, id, first)).toMatchObject({ ok: true });
-    const offer = await findOffer(db, id, "INTL");
-    expect(offer?.amountMinor).toBe(2900);
     const { course } = (await admin.getCourse(db, id))!;
     expect(course.publishedAt).not.toBeNull();
 
-    // Same values again: no new price row.
-    await admin.updateCourse(db, id, first);
-    const productId = offer!.productId;
-    expect(await db.select().from(s.prices).where(eq(s.prices.productId, productId))).toHaveLength(1);
-
-    // New price: the old row is kept but inactive; English text is added.
+    // English text is added; the first publication date stays.
     await admin.updateCourse(db, id, {
       ...first,
       texts: { ...first.texts, en: { title: "Test course", subtitle: "", description: "", instructorTitle: "", outcomes: [] } },
-      prices: [{ market: "INTL", currency: "USD", amountMinor: 3900, compareAtMinor: 4900 }],
     });
-    const rows = await db.select().from(s.prices).where(eq(s.prices.productId, productId));
-    expect(rows.map((r) => [r.amountMinor, r.active]).sort()).toEqual([
-      [2900, false],
-      [3900, true],
-    ]);
     const after = (await admin.getCourse(db, id))!;
     expect(after.texts.en?.title).toBe("Test course");
     expect(after.course.publishedAt?.getTime()).toBe(course.publishedAt?.getTime());
-
-    // No price: off sale in that market.
-    await admin.updateCourse(db, id, { ...first, prices: [{ market: "INTL", currency: "USD", amountMinor: null, compareAtMinor: null }] });
-    expect(await findOffer(db, id, "INTL")).toBeNull();
   });
 
   it("refuses a slug another course already has", async () => {
@@ -158,9 +133,9 @@ describe.skipIf(!url)("admin catalog", () => {
 
   it("lists drafts alongside published courses, and reads users and orders", async () => {
     const id = await newCourse();
-    const list = await admin.listCourses(db, "zh-CN", "INTL", ["zh-CN", "en"]);
-    expect(list.find((c) => c.id === id)).toMatchObject({ status: "draft", title: "测试课程", price: null, lessonCount: 0 });
+    const list = await admin.listCourses(db, "zh-CN", ["zh-CN", "en"]);
+    expect(list.find((c) => c.id === id)).toMatchObject({ status: "draft", title: "测试课程", lessonCount: 0 });
     expect(Array.isArray(await listUsers(db, "example.com"))).toBe(true);
-    expect(Array.isArray(await listOrders(db, { status: "paid", locale: "zh-CN", fallbacks: [] }))).toBe(true);
+    expect(Array.isArray(await listSubscriptions(db))).toBe(true);
   });
 });

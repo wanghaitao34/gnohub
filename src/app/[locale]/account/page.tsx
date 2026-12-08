@@ -1,13 +1,16 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { PreferencesForm } from "@/components/account/preferences-form";
 import { buttonClasses } from "@/components/ui/button";
 import { getRegionConfig } from "@/config/region";
 import { ensureAccount, getAccount } from "@/core/account/account";
+import { getBillingCustomerId, getMembership } from "@/core/billing/billing";
 import { db } from "@/db/client";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { signOutAction } from "@/server/account-actions";
+import { isAllAccessUser } from "@/server/access";
+import { billingPortalAction } from "@/server/billing-actions";
 import { getCurrentUser } from "@/server/auth/session";
 import { SiteChrome } from "@/components/site-chrome";
 
@@ -55,6 +58,11 @@ async function AccountContent({ locale }: { locale: string }) {
       </div>
 
       <div className="border-line mt-10 border-t pt-8">
+        <h2 className="mb-4 text-xl font-semibold">{t("membership")}</h2>
+        <MembershipStatus userId={user.id} allAccess={isAllAccessUser(user)} />
+      </div>
+
+      <div className="border-line mt-10 border-t pt-8">
         <h2 className="mb-6 text-xl font-semibold">{t("profile")}</h2>
         <PreferencesForm account={account} locales={region.locales} markets={region.markets.map((m) => m.id)} />
       </div>
@@ -70,5 +78,50 @@ async function AccountContent({ locale }: { locale: string }) {
         </div>
       </details>
     </>
+  );
+}
+
+/** The person's membership and what they can do about it: subscribe, or manage it at Stripe. */
+async function MembershipStatus({ userId, allAccess }: { userId: string; allAccess: boolean }) {
+  const [t, format, membership, customerId] = await Promise.all([
+    getTranslations("Account"),
+    getFormatter(),
+    getMembership(db, userId),
+    getBillingCustomerId(db, userId, "stripe"),
+  ]);
+  const date = (d: Date) => format.dateTime(d, { dateStyle: "long" });
+
+  let text: string;
+  if (membership?.kind === "subscription") {
+    const plan = t(membership.interval === "year" ? "planYearly" : "planMonthly");
+    text = membership.cancelAtPeriodEnd
+      ? t("subscriptionEnds", { plan, date: date(membership.endsAt) })
+      : membership.status === "past_due"
+        ? t("subscriptionPastDue", { plan })
+        : t("subscriptionRenews", { plan, date: date(membership.endsAt) });
+  } else if (membership?.kind === "pass") {
+    text = t("passUntil", { date: date(membership.endsAt) });
+  } else {
+    text = allAccess ? t("allAccess") : t("notMember");
+  }
+
+  return (
+    <div className="grid gap-4">
+      <p>{text}</p>
+      <div className="flex flex-wrap gap-2">
+        {membership?.kind !== "subscription" ? (
+          <Link href="/pricing" className={buttonClasses(membership || allAccess ? "secondary" : "primary")}>
+            {t("subscribe")}
+          </Link>
+        ) : null}
+        {customerId ? (
+          <form action={billingPortalAction}>
+            <button type="submit" className={buttonClasses("secondary")}>
+              {t("manageBilling")}
+            </button>
+          </form>
+        ) : null}
+      </div>
+    </div>
   );
 }

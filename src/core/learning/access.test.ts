@@ -3,15 +3,15 @@ import { decidePlayback } from "./access";
 
 describe("decidePlayback", () => {
   it("lets anyone watch a preview lesson", () => {
-    expect(decidePlayback({ isPreview: true, signedIn: false, enrolled: false })).toBe("allowed");
+    expect(decidePlayback({ isPreview: true, signedIn: false, member: false })).toBe("allowed");
   });
   it("asks visitors to sign in for other lessons", () => {
-    expect(decidePlayback({ isPreview: false, signedIn: false, enrolled: false })).toBe("sign-in");
+    expect(decidePlayback({ isPreview: false, signedIn: false, member: false })).toBe("sign-in");
   });
-  it("keeps lessons locked for signed-in users without the course", () => {
-    expect(decidePlayback({ isPreview: false, signedIn: true, enrolled: false })).toBe("locked");
+  it("keeps lessons locked for signed-in users without a membership", () => {
+    expect(decidePlayback({ isPreview: false, signedIn: true, member: false })).toBe("locked");
   });
-  it("lets enrolled users watch every lesson", () => {
-    expect(decidePlayback({ isPreview: false, signedIn: true, enrolled: true })).toBe("allowed");
+  it("lets members watch every lesson", () => {
+    expect(decidePlayback({ isPreview: false, signedIn: true, member: true })).toBe("allowed");
   });
 });

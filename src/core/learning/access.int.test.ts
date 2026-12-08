@@ -56,18 +56,23 @@ describe.skipIf(!url)("checkPlayback", () => {
     expect(await checkPlayback(db, { courseId, lessonId: previewLesson, userId: null })).toEqual(allowed);
   });
 
-  it("keeps other lessons for enrolled users only", async () => {
+  it("keeps other lessons for members only", async () => {
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId: null })).toEqual({ allowed: false, reason: "sign-in" });
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId })).toEqual({ allowed: false, reason: "locked" });
 
+    // A course bought before memberships no longer unlocks it on its own.
     await db.insert(s.enrollments).values({ userId, courseId, source: "free" });
+    expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId })).toEqual({ allowed: false, reason: "locked" });
+
+    const now = Date.now();
+    await db.insert(s.accessPasses).values({ userId, startsAt: new Date(now - 1000), endsAt: new Date(now + 60_000) });
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId })).toEqual(allowed);
 
-    await db.update(s.enrollments).set({ revokedAt: new Date() }).where(eq(s.enrollments.userId, userId));
+    await db.update(s.accessPasses).set({ endsAt: new Date(now - 1) }).where(eq(s.accessPasses.userId, userId));
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId })).toEqual({ allowed: false, reason: "locked" });
   });
 
-  it("lets all-access users watch every lesson without an enrollment", async () => {
+  it("lets all-access users watch every lesson without a membership", async () => {
     const other = randomUUID();
     await ensureAccount(db, { id: other, email: `${other}@example.com`, phone: null }, { locale: "en", market: "INTL" });
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId: other, allAccess: true })).toEqual(allowed);

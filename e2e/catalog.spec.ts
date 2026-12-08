@@ -2,11 +2,10 @@ import { expect, test } from "@playwright/test";
 
 // Relies on the sample seed (npm run db:seed).
 
-test("catalog lists every sample course with prices", async ({ page }) => {
+test("catalog lists every sample course, without per-course prices", async ({ page }) => {
   await page.goto("/en/courses");
   await expect(page.getByText("9 courses")).toBeVisible();
-  await expect(page.getByText("$49.00").first()).toBeVisible();
-  await expect(page.getByText("Free").first()).toBeVisible();
+  await expect(page.getByText("$49.00")).toHaveCount(0);
 });
 
 test("search finds courses in any language", async ({ page }) => {
@@ -27,7 +26,7 @@ test("course page shows the outline with previews", async ({ page }) => {
   await page.goto("/zh-CN/courses/python-data-analysis");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Python 数据分析入门");
   await expect(page.getByText("第 1 章 · 准备工作")).toBeVisible();
-  await expect(page.getByText("试看").first()).toBeVisible();
+  await expect(page.getByText("试看", { exact: true }).first()).toBeVisible();
 });
 
 test("unknown course shows the not-found page and is not indexed", async ({ page }) => {

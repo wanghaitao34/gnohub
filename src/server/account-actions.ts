@@ -5,10 +5,12 @@ import { getLocale } from "next-intl/server";
 import { getRegionConfig } from "@/config/region";
 import * as account from "@/core/account/account";
 import { normalizeCode, normalizeEmail, safeNextPath } from "@/core/auth/input";
+import { listBillingSubscriptions } from "@/core/billing/billing";
 import { AuthError } from "@/core/providers/auth";
 import { db } from "@/db/client";
 import { redirect } from "@/i18n/navigation";
 import * as session from "@/server/auth/session";
+import { stripePayments } from "@/server/payments/stripe";
 
 const region = getRegionConfig();
 
@@ -88,6 +90,8 @@ export async function deleteAccountAction(_prev: DeleteState, form: FormData): P
   if (!user) return redirect({ href: "/sign-in", locale });
   if (form.get("confirm") !== "yes") return { error: "unconfirmed" };
 
+  // Stop billing first: a deleted account must not keep being charged. If Stripe fails, nothing is deleted.
+  for (const id of await listBillingSubscriptions(db, user.id, "stripe")) await stripePayments.cancelSubscription(id);
   await account.deleteAccount(db, session.auth, user.id);
   await session.signOut();
   return redirect({ href: "/", locale });

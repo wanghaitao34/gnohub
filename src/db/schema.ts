@@ -26,7 +26,9 @@ import { sql } from "drizzle-orm";
 export const courseStatus = pgEnum("course_status", ["draft", "published"]);
 export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "advanced"]);
 export const courseCategory = pgEnum("course_category", ["ai", "programming", "design-product", "growth"]);
-export const productType = pgEnum("product_type", ["course", "bundle"]);
+export const productType = pgEnum("product_type", ["course", "bundle", "subscription"]);
+/** How often a price is charged: once (a course) or every month / year (a subscription). */
+export const billingInterval = pgEnum("billing_interval", ["once", "month", "year"]);
 export const orderStatus = pgEnum("order_status", ["pending", "paid", "failed", "refunded"]);
 export const paymentEventType = pgEnum("payment_event_type", ["payment.succeeded", "payment.failed", "payment.refunded"]);
 export const enrollmentSource = pgEnum("enrollment_source", ["purchase", "free"]);
@@ -163,8 +165,8 @@ export const productItems = pgTable(
 ).enableRLS();
 
 /**
- * One active price per product and market. A course is listed in a market only
- * when one of its single-course products has an active price there.
+ * One active price per product, market and billing interval. A changed price is a
+ * new row; the old one is deactivated, so records that point at it keep their terms.
  */
 export const prices = pgTable(
   "prices",
@@ -179,12 +181,13 @@ export const prices = pgTable(
     amountMinor: integer("amount_minor").notNull(),
     /** Optional struck-through reference price. */
     compareAtMinor: integer("compare_at_minor"),
+    interval: billingInterval("interval").notNull().default("once"),
     active: boolean("active").notNull().default(true),
     ...timestamps,
   },
   (t) => [
     uniqueIndex("prices_one_active_per_market")
-      .on(t.productId, t.market)
+      .on(t.productId, t.market, t.interval)
       .where(sql`${t.active}`),
   ],
 ).enableRLS();
@@ -273,4 +276,72 @@ export const enrollments = pgTable(
     ...timestamps,
   },
   (t) => [primaryKey({ columns: [t.userId, t.courseId] })],
+).enableRLS();
+
+/**
+ * A recurring subscription held at the payment provider (Stripe Billing on gnohub.com).
+ * The provider is the source of truth; this row mirrors its latest state from signed
+ * webhooks. `providerUpdatedAt` is the time of the event the row was written from, so
+ * an older event delivered late never overwrites a newer state. Like orders, it is a
+ * financial record: deleting the account detaches it instead of deleting it.
+ */
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    priceId: uuid("price_id")
+      .notNull()
+      .references(() => prices.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull(),
+    providerSubscriptionId: text("provider_subscription_id").notNull(),
+    providerCustomerId: text("provider_customer_id"),
+    /** The provider's status, e.g. active, trialing, past_due, canceled. */
+    status: text("status").notNull(),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    providerUpdatedAt: timestamp("provider_updated_at", { withTimezone: true }).notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("subscriptions_provider_subscription").on(t.provider, t.providerSubscriptionId),
+    index("subscriptions_user").on(t.userId),
+  ],
+).enableRLS();
+
+/**
+ * Codes that give free membership for a number of months (gifts, partners, giveaways).
+ * Stored normalized (upper case, no spaces). Discounts on paid plans are coupons at
+ * the payment provider instead.
+ */
+export const redeemCodes = pgTable("redeem_codes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  months: integer("months").notNull(),
+  maxRedemptions: integer("max_redemptions").notNull().default(1),
+  redemptionCount: integer("redemption_count").notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  active: boolean("active").notNull().default(true),
+  note: text("note"),
+  ...timestamps,
+}).enableRLS();
+
+/** Free membership for a period, e.g. from a redeem code. Removed with the account. */
+export const accessPasses = pgTable(
+  "access_passes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    redeemCodeId: uuid("redeem_code_id").references(() => redeemCodes.id, { onDelete: "set null" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("access_passes_user").on(t.userId),
+    // One redemption of a code per person.
+    uniqueIndex("access_passes_code_user").on(t.redeemCodeId, t.userId),
+  ],
 ).enableRLS();

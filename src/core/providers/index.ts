@@ -7,10 +7,12 @@ export type { AIProvider } from "./ai";
 export type { AuthProvider, AuthUser } from "./auth";
 export type { EmailProvider, EmailTemplate } from "./email";
 export type {
-  CreatePaymentInput,
-  CreatePaymentResult,
-  PaymentEvent,
+  Coupon,
+  CouponInput,
   PaymentProvider,
+  SubscriptionCheckoutInput,
+  SubscriptionEvent,
+  SubscriptionSnapshot,
 } from "./payment";
 export type { StorageProvider } from "./storage";
 export type { VideoPlayback, VideoProvider } from "./video";

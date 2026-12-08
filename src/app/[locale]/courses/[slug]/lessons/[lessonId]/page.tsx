@@ -52,7 +52,6 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
   const totalMinutes = Math.round(course.durationSeconds / 60);
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
   const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
-  const isFree = course.price.amountMinor === 0;
 
   return (
     <>
@@ -62,7 +61,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
           <section className="bg-black">
             <div className="relative mx-auto aspect-video max-h-[calc(100dvh-9rem)] w-full overflow-hidden text-white">
               <Suspense fallback={<PlayerShell />}>
-                <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} slug={course.slug} />
+                <Player courseId={course.id} lessonId={lesson.id} captionLanguage={course.courseLanguage} title={lesson.title} path={lessonHref(lesson.id)} />
               </Suspense>
             </div>
           </section>
@@ -127,8 +126,8 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
                                 <span className="text-mute mt-0.5 flex items-center gap-2 text-xs tabular-nums">
                                   {current ? <span className="sr-only">{t("current")}</span> : null}
                                   {mmss(l.durationSeconds)}
-                                  {l.isPreview && !isFree ? (
-                                    <PreviewBadge courseId={course.id} label={tc("preview")} className="text-accent font-medium" />
+                                  {l.isPreview ? (
+                                    <PreviewBadge label={tc("preview")} className="text-accent font-medium" />
                                   ) : null}
                                 </span>
                               </span>
@@ -215,7 +214,6 @@ async function Player({
   captionLanguage,
   title,
   path,
-  slug,
 }: {
   courseId: string;
   lessonId: string;
@@ -223,7 +221,6 @@ async function Player({
   captionLanguage: string;
   title: string;
   path: string;
-  slug: string;
 }) {
   const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, captionLanguage)]);
 
@@ -233,7 +230,7 @@ async function Player({
 
   const copy = {
     "sign-in": { text: t("signInToWatch"), href: `/sign-in?next=${encodeURIComponent(path)}`, action: t("signIn") },
-    locked: { text: t("buyToWatch"), href: `/courses/${slug}`, action: t("viewCourse") },
+    locked: { text: t("subscribeToWatch"), href: "/pricing", action: t("subscribe") },
     "no-video": { text: t("noVideo"), href: null, action: null },
   }[result.state];
 

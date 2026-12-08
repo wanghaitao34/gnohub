@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import { hasAccess } from "@/core/commerce/commerce";
+import { getMembership } from "@/core/billing/billing";
 import * as s from "@/db/schema";
 
 type Db = PostgresJsDatabase<typeof s>;
@@ -11,17 +11,17 @@ export type PlaybackDecision =
 
 /**
  * Who may watch a lesson: anyone for a free preview lesson, otherwise only a
- * signed-in user with an active enrollment in the course or on the all-access
+ * signed-in member (an active subscription or pass) or someone on the all-access
  * list. Lessons of unpublished courses are never playable.
  */
 export function decidePlayback(input: {
   isPreview: boolean;
   signedIn: boolean;
-  enrolled: boolean;
+  member: boolean;
 }): "allowed" | "sign-in" | "locked" {
   if (input.isPreview) return "allowed";
   if (!input.signedIn) return "sign-in";
-  return input.enrolled ? "allowed" : "locked";
+  return input.member ? "allowed" : "locked";
 }
 
 export async function checkPlayback(
@@ -48,10 +48,8 @@ export async function checkPlayback(
     .limit(1);
   if (!row) return { allowed: false, reason: "not-found" };
 
-  const enrolled = input.userId
-    ? !!input.allAccess || (await hasAccess(db, input.userId, input.courseId))
-    : false;
-  const decision = decidePlayback({ isPreview: row.isPreview, signedIn: !!input.userId, enrolled });
+  const member = input.userId ? !!input.allAccess || !!(await getMembership(db, input.userId)) : false;
+  const decision = decidePlayback({ isPreview: row.isPreview, signedIn: !!input.userId, member });
   if (decision !== "allowed") return { allowed: false, reason: decision };
   if (!row.provider || !row.providerAssetId) return { allowed: false, reason: "no-video" };
   return { allowed: true, provider: row.provider, providerAssetId: row.providerAssetId };

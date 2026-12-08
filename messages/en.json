@@ -9,7 +9,8 @@
     "myLearning": "My learning",
     "signIn": "Sign in",
     "account": "Account",
-    "admin": "Admin"
+    "admin": "Admin",
+    "pricing": "Membership"
   },
   "Home": {
     "headline": "Create more. Achieve more.",
@@ -32,7 +33,6 @@
   },
   "Common": {
     "duration": "{hours, plural, =0 {} other {#h }}{minutes}m",
-    "free": "Free",
     "lessons": "{count, plural, one {# lesson} other {# lessons}}"
   },
   "Category": {
@@ -64,23 +64,20 @@
     "outcomes": "What you’ll learn",
     "syllabus": "Syllabus",
     "preview": "Preview",
-    "locked": "Locked",
     "includes": "This course includes",
     "includeVideos": "{count, plural, one {# video lesson} other {# video lessons}}, {duration}",
-    "includeLifetime": "Lifetime access",
     "includeDevices": "Watch on phone and computer",
     "includeProgress": "Progress saved automatically",
-    "buy": "Buy course",
     "related": "Related courses",
     "back": "All courses",
     "chapterTitle": "Chapter {number} · {title}",
-    "joinFree": "Join for free",
-    "redirecting": "Opening checkout…",
-    "owned": "You have this course",
     "startLearning": "Start learning",
-    "notInMarket": "This course isn’t sold in your market yet.",
-    "paymentUnavailable": "Checkout isn’t available right now. Please try again shortly.",
-    "securePayment": "Secure payment by Stripe. You’ll return here after paying."
+    "includeMembership": "Every course, for as long as you're a member",
+    "member": "You can watch every course",
+    "membersOnly": "Subscribe to watch every course",
+    "fromPrice": "From {price}/month",
+    "subscribe": "Subscribe",
+    "watchPreview": "Watch a free preview"
   },
   "NotFound": {
     "title": "Page not found",
@@ -141,20 +138,26 @@
       "invalid-market": "Choose a market from the list.",
       "display-name-too-long": "Use 60 characters or fewer.",
       "unconfirmed": "Tick the box to confirm."
-    }
+    },
+    "membership": "Membership",
+    "planMonthly": "Monthly",
+    "planYearly": "Yearly",
+    "subscriptionRenews": "{plan}, renews on {date}.",
+    "subscriptionEnds": "{plan}, cancelled: membership ends on {date}.",
+    "subscriptionPastDue": "{plan}: the renewal payment failed. Please update your payment method to keep your membership.",
+    "passUntil": "Membership from a redeem code, until {date}.",
+    "allAccess": "Your account can watch every course.",
+    "notMember": "You're not a member yet. Subscribe to watch every course.",
+    "subscribe": "Subscribe",
+    "manageBilling": "Manage subscription and billing"
   },
   "Checkout": {
-    "title": "Your order",
+    "title": "Subscription",
     "pendingTitle": "Confirming your payment…",
-    "pending": "This usually takes a few seconds. You can leave this page; access is added as soon as the payment is confirmed.",
-    "paidTitle": "You’re enrolled",
-    "paid": "Payment received: {amount}. The course is now in your account.",
-    "failedTitle": "Payment didn’t go through",
-    "failed": "You weren’t charged. You can try again from the course page.",
-    "refundedTitle": "Order refunded",
-    "refunded": "This order was refunded and access to the course has ended.",
-    "toCourse": "Go to the course",
-    "notFound": "We couldn’t find this order."
+    "pending": "This usually takes a few seconds. You can leave this page; your membership starts as soon as the payment is confirmed.",
+    "activeTitle": "You're a member",
+    "active": "You can now watch every course. This period runs until {date} and then renews.",
+    "browse": "Start learning"
   },
   "Lesson": {
     "lessonNav": "Lessons",
@@ -162,8 +165,6 @@
     "next": "Next lesson",
     "signInToWatch": "Sign in to watch this lesson.",
     "signIn": "Sign in",
-    "buyToWatch": "Get the course to watch every lesson.",
-    "viewCourse": "View course",
     "noVideo": "This lesson's video is on its way.",
     "courseContent": "Course content",
     "about": "Overview",
@@ -172,7 +173,9 @@
     "current": "Now playing",
     "statLessons": "Lessons",
     "statDuration": "Length",
-    "statLanguage": "Language"
+    "statLanguage": "Language",
+    "subscribeToWatch": "Subscribe to watch every lesson of every course.",
+    "subscribe": "Subscribe"
   },
   "Admin": {
     "title": "Admin",
@@ -180,19 +183,13 @@
     "nav": {
       "courses": "Courses",
       "users": "Users",
-      "orders": "Orders",
+      "subscriptions": "Subscriptions",
+      "billing": "Pricing & offers",
       "site": "Back to site"
     },
     "status": {
       "draft": "Draft",
       "published": "Published"
-    },
-    "orderStatus": {
-      "all": "All",
-      "pending": "Pending",
-      "paid": "Paid",
-      "failed": "Failed",
-      "refunded": "Refunded"
     },
     "form": {
       "save": "Save",
@@ -212,12 +209,21 @@
       "invalid-field": "Some options are not valid. Please check and try again.",
       "missing-title": "Enter the {locale} title. Other languages are either left blank or need a title.",
       "missing-instructor": "Enter the instructor's name.",
-      "invalid-price": "Enter prices like 29 or 29.99. A compare-at price needs a price.",
-      "compare-at-too-low": "The compare-at price must be higher than the price.",
+      "invalid-price": "Enter a price such as 19.9 or 99, greater than 0.",
       "invalid-duration": "Enter a length like 7:05 or 1:02:03.",
       "invalid-video": "A video ID is 32 letters and digits; copy it from Cloudflare Stream.",
       "not-empty": "This chapter still has lessons. Delete or move them first.",
-      "not-found": "This course no longer exists."
+      "not-found": "This course no longer exists.",
+      "missing-default-price": "The default market needs both a monthly and a yearly price.",
+      "invalid-code": "Codes use letters and digits: 4–32 for redeem codes, 3–40 for coupons.",
+      "invalid-quantity": "Quantity must be between 1 and 200.",
+      "invalid-months": "Months must be between 1 and 36.",
+      "invalid-uses": "Uses must be a whole number of at least 1.",
+      "invalid-date": "The end date must be after today.",
+      "invalid-discount": "Enter a percentage from 1 to 100, or an amount above 0.",
+      "code-taken": "This code already exists.",
+      "stripe-missing": "Stripe is not connected yet.",
+      "coupon-failed": "Stripe did not create this coupon; the code may already exist."
     },
     "courses": {
       "title": "Courses",
@@ -227,14 +233,12 @@
         "title": "Course",
         "status": "Status",
         "lessons": "Lessons",
-        "price": "Price ({market})",
         "updated": "Updated"
-      },
-      "notForSale": "No price"
+      }
     },
     "newCourse": {
       "title": "New course",
-      "lead": "Start with the basics. The course is saved as a draft and stays hidden from the site; add the description, prices and chapters next."
+      "lead": "Start with the basics. The course is saved as a draft and stays off the site until you publish it. Add the description and outline next."
     },
     "course": {
       "back": "All courses",
@@ -243,7 +247,7 @@
       "slug": "Address",
       "slugHint": "The course page is /courses/address. Changing it breaks old links.",
       "status": "Status",
-      "statusHint": "Drafts are hidden. A published course also needs a price to appear.",
+      "statusHint": "Drafts are hidden from the site. Once published, members can watch it.",
       "category": "Category",
       "level": "Level",
       "courseLanguage": "Taught in",
@@ -258,10 +262,6 @@
       "instructorTitle": "Instructor title",
       "outcomes": "What you'll learn",
       "outcomesHint": "One per line.",
-      "prices": "Prices",
-      "pricesHint": "0 means free; blank means not sold in that market. Price changes never affect existing orders.",
-      "amount": "Price",
-      "compareAt": "Compare-at",
       "outline": "Chapters and lessons",
       "outlineHint": "Changes show on the site as soon as they are saved.",
       "chapter": "Chapter {number}",
@@ -290,24 +290,124 @@
         "email": "Email / phone",
         "name": "Name",
         "market": "Market",
-        "courses": "Courses",
-        "paidOrders": "Paid orders",
+        "member": "Membership",
         "joined": "Joined"
+      },
+      "memberUntil": "until"
+    },
+    "subscriptionStatus": {
+      "active": "Active",
+      "trialing": "Trialing",
+      "past_due": "Past due",
+      "canceled": "Cancelled",
+      "unpaid": "Unpaid",
+      "incomplete": "Incomplete",
+      "incomplete_expired": "Expired",
+      "paused": "Paused"
+    },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "lead": "Subscriptions from Stripe, kept in sync by its webhooks. Refunds and cancellations are done in the Stripe Dashboard.",
+      "empty": "No subscriptions yet.",
+      "limit": "Showing the latest {count}.",
+      "deleted": "Deleted account",
+      "cancelling": "Ends at period end",
+      "columns": {
+        "created": "Started",
+        "subscriber": "Subscriber",
+        "plan": "Plan",
+        "status": "Status",
+        "periodEnd": "Period ends",
+        "stripe": "Stripe ID"
       }
     },
-    "orders": {
-      "title": "Orders",
-      "empty": "No orders.",
-      "limit": "Showing the latest {count} only.",
-      "deleted": "Deleted account",
-      "columns": {
-        "created": "Placed",
-        "buyer": "Buyer",
-        "course": "Course",
-        "amount": "Amount",
-        "status": "Status",
-        "payment": "Payment ID"
-      }
+    "billing": {
+      "title": "Pricing & offers",
+      "prices": "Membership prices",
+      "pricesHint": "New prices apply to new subscriptions only; current members keep renewing at their price. Markets left empty use the {market} price.",
+      "market": "Market",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "month": "month",
+      "year": "year",
+      "useDefault": "Default price",
+      "coupons": "Coupons",
+      "couponsHint": "People type a coupon on the Stripe payment page for a percentage or an amount off.",
+      "stripeMissing": "Coupons can be created once Stripe is connected.",
+      "couponsUnavailable": "Coupons could not be loaded from Stripe.",
+      "noCoupons": "No coupons yet.",
+      "createCoupon": "Create coupon",
+      "couponCodeHint": "For example WELCOME20; not case sensitive.",
+      "discount": "Discount",
+      "percentOff": "Percentage",
+      "amountOff": "Fixed amount ({currency})",
+      "duration": "Applies to",
+      "durationOnce": "First payment only",
+      "durationRepeating": "First few months",
+      "durationForever": "Every payment",
+      "durationInMonths": "Months",
+      "durationInMonthsHint": "For “First few months”.",
+      "forMonths": "first {count, plural, one {# month} other {# months}}",
+      "couponSummary": "{off} off, {span}",
+      "unlimited": "Empty: unlimited",
+      "codes": "Redeem codes",
+      "codesHint": "A redeem code gives free membership for some months. People enter it on the membership page, each code once per person.",
+      "code": "Code",
+      "codeHint": "Leave empty to generate random codes.",
+      "quantity": "Quantity",
+      "quantityHint": "How many random codes (up to 200).",
+      "months": "Months",
+      "maxRedemptions": "Uses",
+      "maxRedemptionsHint": "How many people can use each code.",
+      "expiresAt": "Ends",
+      "note": "Note",
+      "createCodes": "Create codes",
+      "noCodes": "No redeem codes yet.",
+      "used": "Used",
+      "created": "Created",
+      "state": "State",
+      "active": "Active",
+      "inactive": "Inactive",
+      "disable": "Disable",
+      "enable": "Enable"
+    }
+  },
+  "Pricing": {
+    "title": "GnoHub membership",
+    "lead": "One subscription, every course. New courses unlock as soon as they're out.",
+    "productName": "GnoHub membership",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "save": "Save {percent}%",
+    "monthlyNote": "Renews every month. Cancel any time.",
+    "yearlyNote": "Just {monthly} a month, renewed once a year.",
+    "subscribeMonthly": "Subscribe monthly",
+    "subscribeYearly": "Subscribe yearly",
+    "redirecting": "Opening checkout…",
+    "unavailable": "Subscriptions are not available right now. Please try again later.",
+    "couponHint": "Have a coupon code? Enter it on the payment page.",
+    "perkAll": "✓ Every course, every lesson",
+    "perkNew": "✓ New courses included",
+    "perkDevices": "✓ On your phone and computer",
+    "perkCancel": "✓ Cancel any time; keep learning until the period ends",
+    "alreadyMember": "You can already watch every course",
+    "alreadyMemberLead": "Your membership and renewal are on your account page.",
+    "browse": "Browse courses",
+    "manage": "Manage membership",
+    "redeemTitle": "Redeem a code",
+    "redeemLead": "A redeem code gives you free membership for a while.",
+    "redeemLabel": "Code",
+    "redeem": "Redeem",
+    "redeeming": "Redeeming…",
+    "redeemed": "Done: {months, plural, one {# month} other {# months}} of membership, until {date}.",
+    "signInToRedeem": "Sign in to redeem",
+    "redeemErrors": {
+      "invalid-code": "This code doesn't exist or is no longer active.",
+      "expired": "This code has expired.",
+      "used-up": "This code has been fully used.",
+      "already-redeemed": "You've already redeemed this code."
     }
   }
 }

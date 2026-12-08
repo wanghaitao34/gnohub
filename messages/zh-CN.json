@@ -9,7 +9,8 @@
     "myLearning": "我的学习",
     "signIn": "登录",
     "account": "账户",
-    "admin": "管理后台"
+    "admin": "管理后台",
+    "pricing": "会员"
   },
   "Home": {
     "headline": "创造更多，成就更多",
@@ -32,7 +33,6 @@
   },
   "Common": {
     "duration": "{hours, plural, =0 {} other {# 小时 }}{minutes} 分钟",
-    "free": "免费",
     "lessons": "{count} 课时"
   },
   "Category": {
@@ -64,23 +64,20 @@
     "outcomes": "你将学到",
     "syllabus": "课程大纲",
     "preview": "试看",
-    "locked": "未解锁",
     "includes": "课程包含",
     "includeVideos": "{count} 节视频课，{duration}",
-    "includeLifetime": "购买后永久回看",
     "includeDevices": "手机、电脑都能学",
     "includeProgress": "学习进度自动保存",
-    "buy": "购买课程",
     "related": "相关课程",
     "back": "全部课程",
     "chapterTitle": "第 {number} 章 · {title}",
-    "joinFree": "免费加入",
-    "redirecting": "正在打开付款页面…",
-    "owned": "你已拥有这门课程",
     "startLearning": "开始学习",
-    "notInMarket": "这门课程暂未在你所在的地区销售。",
-    "paymentUnavailable": "付款暂时不可用，请稍后再试。",
-    "securePayment": "由 Stripe 提供安全支付，付款后会自动回到这里。"
+    "includeMembership": "会员期间畅看全部课程",
+    "member": "你可以观看全部课程",
+    "membersOnly": "订阅会员，畅看全部课程",
+    "fromPrice": "{price}/月起",
+    "subscribe": "订阅会员",
+    "watchPreview": "免费试看"
   },
   "NotFound": {
     "title": "页面不存在",
@@ -141,20 +138,26 @@
       "invalid-market": "请从列表中选择地区。",
       "display-name-too-long": "名字不能超过 60 个字符。",
       "unconfirmed": "请先勾选确认。"
-    }
+    },
+    "membership": "会员",
+    "planMonthly": "按月订阅",
+    "planYearly": "按年订阅",
+    "subscriptionRenews": "{plan}，下次续费：{date}。",
+    "subscriptionEnds": "{plan}，已取消自动续费，会员到 {date} 结束。",
+    "subscriptionPastDue": "{plan}，续费扣款没有成功。请更新付款方式，以免会员中断。",
+    "passUntil": "兑换码开通的会员，有效期到 {date}。",
+    "allAccess": "你的账户可以观看全部课程。",
+    "notMember": "你还不是会员。订阅后可以观看全部课程。",
+    "subscribe": "订阅会员",
+    "manageBilling": "管理订阅和付款"
   },
   "Checkout": {
-    "title": "你的订单",
+    "title": "订阅",
     "pendingTitle": "正在确认付款…",
-    "pending": "通常只需几秒钟。你也可以离开这个页面，付款确认后课程会自动加入你的账户。",
-    "paidTitle": "购买成功",
-    "paid": "已收到付款：{amount}。课程已加入你的账户。",
-    "failedTitle": "付款没有成功",
-    "failed": "没有产生扣款，你可以回到课程页重新购买。",
-    "refundedTitle": "订单已退款",
-    "refunded": "这笔订单已退款，课程的学习权限已结束。",
-    "toCourse": "前往课程",
-    "notFound": "没有找到这笔订单。"
+    "pending": "通常只需几秒钟。你也可以离开这个页面，付款确认后会员会自动开通。",
+    "activeTitle": "订阅成功",
+    "active": "现在可以观看全部课程。本期到 {date}，之后自动续费。",
+    "browse": "开始学习"
   },
   "Lesson": {
     "lessonNav": "课时",
@@ -162,8 +165,6 @@
     "next": "下一节",
     "signInToWatch": "登录后观看这节课。",
     "signIn": "登录",
-    "buyToWatch": "购买课程后可以观看全部课时。",
-    "viewCourse": "查看课程",
     "noVideo": "这节课的视频正在准备中。",
     "courseContent": "课程内容",
     "about": "概述",
@@ -172,7 +173,9 @@
     "current": "正在观看",
     "statLessons": "课时",
     "statDuration": "总时长",
-    "statLanguage": "语言"
+    "statLanguage": "语言",
+    "subscribeToWatch": "订阅会员后可以观看全部课程的所有课时。",
+    "subscribe": "订阅会员"
   },
   "Admin": {
     "title": "管理后台",
@@ -180,19 +183,13 @@
     "nav": {
       "courses": "课程",
       "users": "用户",
-      "orders": "订单",
+      "subscriptions": "订阅",
+      "billing": "价格与优惠",
       "site": "返回网站"
     },
     "status": {
       "draft": "草稿",
       "published": "已发布"
-    },
-    "orderStatus": {
-      "all": "全部",
-      "pending": "待支付",
-      "paid": "已支付",
-      "failed": "失败",
-      "refunded": "已退款"
     },
     "form": {
       "save": "保存",
@@ -212,12 +209,21 @@
       "invalid-field": "有选项不正确，请检查后重试。",
       "missing-title": "请填写{locale}标题；其他语言要么留空，要么填写标题。",
       "missing-instructor": "请填写讲师名字。",
-      "invalid-price": "价格格式不对，例如 29 或 29.99；只有填了售价才能填划线价。",
-      "compare-at-too-low": "划线价要高于售价。",
+      "invalid-price": "价格格式不对，例如 19.9 或 99；价格要大于 0。",
       "invalid-duration": "时长格式不对，例如 7:05 或 1:02:03。",
       "invalid-video": "视频 ID 应为 32 位字母数字，可在 Cloudflare Stream 中复制。",
       "not-empty": "章节里还有课时，请先删除或移走课时。",
-      "not-found": "找不到这门课程，可能已被删除。"
+      "not-found": "找不到这门课程，可能已被删除。",
+      "missing-default-price": "默认市场的月付和年付价格都要填写。",
+      "invalid-code": "码只能用字母和数字，兑换码 4–32 位，优惠码 3–40 位。",
+      "invalid-quantity": "数量要在 1 到 200 之间。",
+      "invalid-months": "月数要在 1 到 36 之间。",
+      "invalid-uses": "可用次数要是正整数。",
+      "invalid-date": "截止日期要晚于今天。",
+      "invalid-discount": "折扣不对：百分比 1–100，或大于 0 的金额。",
+      "code-taken": "这个码已经存在。",
+      "stripe-missing": "Stripe 还没接通。",
+      "coupon-failed": "Stripe 没有创建这个优惠码，可能码已存在，请换一个再试。"
     },
     "courses": {
       "title": "课程",
@@ -227,14 +233,12 @@
         "title": "课程",
         "status": "状态",
         "lessons": "课时",
-        "price": "价格（{market}）",
         "updated": "更新时间"
-      },
-      "notForSale": "未定价"
+      }
     },
     "newCourse": {
       "title": "新建课程",
-      "lead": "先填基本信息，课程会以草稿保存，不会出现在网站上。之后可以继续补充介绍、价格和章节。"
+      "lead": "先填基本信息，课程会以草稿保存，不会出现在网站上。之后可以继续补充介绍和章节。"
     },
     "course": {
       "back": "全部课程",
@@ -243,7 +247,7 @@
       "slug": "网址",
       "slugHint": "课程页地址 /courses/网址，改了以后旧链接会失效。",
       "status": "状态",
-      "statusHint": "草稿不会出现在网站上。已发布的课程还需要有价格才会显示。",
+      "statusHint": "草稿不会出现在网站上。发布后会员即可观看。",
       "category": "分类",
       "level": "难度",
       "courseLanguage": "授课语言",
@@ -258,10 +262,6 @@
       "instructorTitle": "讲师头衔",
       "outcomes": "你将学到",
       "outcomesHint": "每行一条。",
-      "prices": "价格",
-      "pricesHint": "售价填 0 为免费；留空表示在该市场不出售。改价不会影响已经下的订单。",
-      "amount": "售价",
-      "compareAt": "划线价",
       "outline": "章节与课时",
       "outlineHint": "改动保存后会立刻显示在网站上。",
       "chapter": "第 {number} 章",
@@ -290,24 +290,124 @@
         "email": "邮箱 / 手机",
         "name": "名字",
         "market": "市场",
-        "courses": "已拥有课程",
-        "paidOrders": "已支付订单",
+        "member": "会员",
         "joined": "注册时间"
-      }
+      },
+      "memberUntil": "到"
     },
-    "orders": {
-      "title": "订单",
-      "empty": "没有订单。",
+    "subscriptionStatus": {
+      "active": "生效中",
+      "trialing": "试用中",
+      "past_due": "扣款失败",
+      "canceled": "已取消",
+      "unpaid": "未支付",
+      "incomplete": "未完成",
+      "incomplete_expired": "已失效",
+      "paused": "已暂停"
+    },
+    "subscriptions": {
+      "title": "订阅",
+      "lead": "来自 Stripe 的订阅记录，状态由 Stripe 通知自动同步。退款、取消请在 Stripe 后台操作。",
+      "empty": "还没有订阅。",
       "limit": "只显示最近的 {count} 个。",
       "deleted": "已注销用户",
+      "cancelling": "到期后不再续费",
       "columns": {
-        "created": "下单时间",
-        "buyer": "买家",
-        "course": "课程",
-        "amount": "金额",
+        "created": "开始时间",
+        "subscriber": "用户",
+        "plan": "方案",
         "status": "状态",
-        "payment": "支付单号"
+        "periodEnd": "本期到",
+        "stripe": "Stripe 订阅号"
       }
+    },
+    "billing": {
+      "title": "价格与优惠",
+      "prices": "会员价格",
+      "pricesHint": "改价只影响之后的新订阅，已订阅的用户按原价续费。其他市场留空时，使用 {market} 的价格。",
+      "market": "市场",
+      "monthly": "月付",
+      "yearly": "年付",
+      "month": "月",
+      "year": "年",
+      "useDefault": "用默认价格",
+      "coupons": "优惠码",
+      "couponsHint": "用户在 Stripe 付款页面输入优惠码，按百分比或金额打折。",
+      "stripeMissing": "Stripe 接通后才能创建优惠码。",
+      "couponsUnavailable": "暂时无法从 Stripe 读取优惠码。",
+      "noCoupons": "还没有优惠码。",
+      "createCoupon": "创建优惠码",
+      "couponCodeHint": "例如 WELCOME20，不区分大小写。",
+      "discount": "折扣",
+      "percentOff": "按百分比",
+      "amountOff": "按金额（{currency}）",
+      "duration": "优惠期",
+      "durationOnce": "仅第一次付款",
+      "durationRepeating": "前几个月",
+      "durationForever": "每次续费",
+      "durationInMonths": "月数",
+      "durationInMonthsHint": "选「前几个月」时填写。",
+      "forMonths": "前 {count} 个月",
+      "couponSummary": "减 {off}，{span}",
+      "unlimited": "留空表示不限",
+      "codes": "兑换码",
+      "codesHint": "兑换码免费开通若干个月会员，用户在会员页面输入。同一个人只能用一次同一个码。",
+      "code": "码",
+      "codeHint": "留空则随机生成。",
+      "quantity": "数量",
+      "quantityHint": "随机生成几个码（最多 200）。",
+      "months": "会员月数",
+      "maxRedemptions": "可用次数",
+      "maxRedemptionsHint": "每个码能被几个人使用。",
+      "expiresAt": "截止日期",
+      "note": "备注",
+      "createCodes": "生成兑换码",
+      "noCodes": "还没有兑换码。",
+      "used": "已使用",
+      "created": "创建时间",
+      "state": "状态",
+      "active": "可用",
+      "inactive": "已停用",
+      "disable": "停用",
+      "enable": "启用"
+    }
+  },
+  "Pricing": {
+    "title": "GnoHub 会员",
+    "lead": "一次订阅，畅看全部课程，新课上线自动解锁。",
+    "productName": "GnoHub 会员",
+    "monthly": "按月订阅",
+    "yearly": "按年订阅",
+    "perMonth": "/ 月",
+    "perYear": "/ 年",
+    "save": "省 {percent}%",
+    "monthlyNote": "每月自动续费，随时可以取消。",
+    "yearlyNote": "相当于每月 {monthly}，每年自动续费。",
+    "subscribeMonthly": "按月订阅",
+    "subscribeYearly": "按年订阅",
+    "redirecting": "正在打开付款页面…",
+    "unavailable": "订阅暂时不可用，请稍后再试。",
+    "couponHint": "有优惠码？在付款页面填写即可。",
+    "perkAll": "✓ 全部课程，所有课时",
+    "perkNew": "✓ 新课上线自动解锁",
+    "perkDevices": "✓ 手机、电脑都能学",
+    "perkCancel": "✓ 随时取消，当期结束前照常学习",
+    "alreadyMember": "你已经可以观看全部课程",
+    "alreadyMemberLead": "会员状态和续费设置在账户页面。",
+    "browse": "浏览课程",
+    "manage": "管理会员",
+    "redeemTitle": "使用兑换码",
+    "redeemLead": "兑换码可以免费开通一段时间的会员。",
+    "redeemLabel": "兑换码",
+    "redeem": "兑换",
+    "redeeming": "兑换中…",
+    "redeemed": "兑换成功，已开通 {months} 个月会员，有效期到 {date}。",
+    "signInToRedeem": "登录后兑换",
+    "redeemErrors": {
+      "invalid-code": "兑换码不存在或已停用，请检查后重试。",
+      "expired": "这个兑换码已过期。",
+      "used-up": "这个兑换码已被用完。",
+      "already-redeemed": "你已经用过这个兑换码了。"
     }
   }
 }

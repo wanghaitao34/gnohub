@@ -13,15 +13,15 @@ test.skip(!mailpit || !databaseUrl || !process.env.CLOUDFLARE_STREAM_KEY_PEM, "N
 const sql = postgres(databaseUrl ?? "", { max: 1 });
 test.afterAll(() => sql.end());
 
-test("preview lessons play for everyone, other lessons only for students", async ({ page }) => {
+test("preview lessons play for everyone, other lessons only for members", async ({ page }) => {
   const project = test.info().project.name;
   const email = uniqueEmail("student", project);
   await page.route("https://*.cloudflarestream.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<p>Stream player (test)</p>" }),
   );
 
-  const lessons = await sql<{ id: string; course_id: string; is_preview: boolean }[]>`
-    select l.id, c.id as course_id, l.is_preview from lessons l
+  const lessons = await sql<{ id: string; is_preview: boolean }[]>`
+    select l.id, l.is_preview from lessons l
     join chapters ch on ch.id = l.chapter_id join courses c on c.id = ch.course_id
     where c.slug = 'ai-literacy' order by ch.position, l.position`;
   const preview = lessons.find((l) => l.is_preview)!;
@@ -46,14 +46,14 @@ test("preview lessons play for everyone, other lessons only for students", async
   await expect(page).toHaveURL(/\/en\/sign-in\?next=/);
   await signIn(page, email, "en", page.url());
   await expect(page).toHaveURL(new RegExp(`/en/courses/ai-literacy/lessons/${paid.id}$`));
-  await expect(page.getByText("Get the course to watch every lesson.")).toBeVisible();
+  await expect(page.getByText("Subscribe to watch every lesson of every course.")).toBeVisible();
   await expect(player).toHaveCount(0);
 
-  await sql`insert into enrollments (user_id, course_id, source)
-    select id, ${paid.course_id}, 'free' from users where email = ${email}`;
+  await sql`insert into access_passes (user_id, starts_at, ends_at)
+    select id, now(), now() + interval '1 month' from users where email = ${email}`;
   await page.reload();
   await expect(player).toBeVisible();
-  // Students already have every lesson, so nothing is marked as a preview.
+  // Members already have every lesson, so nothing is marked as a preview.
   await expect(outline.getByText("Preview")).toHaveCount(0);
 
   // Moving to another lesson unloads the hidden one's player, so its sound stops.
