@@ -67,6 +67,14 @@ describe.skipIf(!url)("checkPlayback", () => {
     expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId })).toEqual({ allowed: false, reason: "locked" });
   });
 
+  it("lets all-access users watch every lesson without an enrollment", async () => {
+    const other = randomUUID();
+    await ensureAccount(db, { id: other, email: `${other}@example.com`, phone: null }, { locale: "en", market: "INTL" });
+    expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId: other, allAccess: true })).toEqual(allowed);
+    expect(await checkPlayback(db, { courseId, lessonId: paidLesson, userId: null, allAccess: true })).toEqual({ allowed: false, reason: "sign-in" });
+    await db.delete(s.users).where(eq(s.users.id, other));
+  });
+
   it("does not play lessons of another course or of unpublished courses", async () => {
     expect(await checkPlayback(db, { courseId: randomUUID(), lessonId: previewLesson, userId: null })).toEqual({ allowed: false, reason: "not-found" });
     await db.update(s.courses).set({ status: "draft" }).where(eq(s.courses.id, courseId));

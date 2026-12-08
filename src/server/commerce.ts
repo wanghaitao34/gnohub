@@ -1,8 +1,9 @@
 import "server-only";
 import { getRegionConfig } from "@/config/region";
 import { getAccount } from "@/core/account/account";
-import { findOffer, hasAccess } from "@/core/commerce/commerce";
+import { findOffer } from "@/core/commerce/commerce";
 import { db } from "@/db/client";
+import { userHasCourse } from "@/server/access";
 import { getCurrentUser } from "@/server/auth/session";
 
 const region = getRegionConfig();
@@ -16,7 +17,7 @@ export async function getPurchaseView(courseId: string) {
   const market = user ? ((await getAccount(db, user.id))?.market ?? region.defaultMarket) : region.defaultMarket;
   const [offer, owned] = await Promise.all([
     findOffer(db, courseId, market),
-    user ? hasAccess(db, user.id, courseId) : false,
+    userHasCourse(user, courseId),
   ]);
   return { offer, owned };
 }

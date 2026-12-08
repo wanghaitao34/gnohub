@@ -11,8 +11,8 @@ export type PlaybackDecision =
 
 /**
  * Who may watch a lesson: anyone for a free preview lesson, otherwise only a
- * signed-in user with an active enrollment in the course. Lessons of unpublished
- * courses are never playable.
+ * signed-in user with an active enrollment in the course or on the all-access
+ * list. Lessons of unpublished courses are never playable.
  */
 export function decidePlayback(input: {
   isPreview: boolean;
@@ -26,7 +26,7 @@ export function decidePlayback(input: {
 
 export async function checkPlayback(
   db: Db,
-  input: { courseId: string; lessonId: string; userId: string | null },
+  input: { courseId: string; lessonId: string; userId: string | null; allAccess?: boolean },
 ): Promise<PlaybackDecision> {
   const [row] = await db
     .select({
@@ -48,7 +48,9 @@ export async function checkPlayback(
     .limit(1);
   if (!row) return { allowed: false, reason: "not-found" };
 
-  const enrolled = input.userId ? await hasAccess(db, input.userId, input.courseId) : false;
+  const enrolled = input.userId
+    ? !!input.allAccess || (await hasAccess(db, input.userId, input.courseId))
+    : false;
   const decision = decidePlayback({ isPreview: row.isPreview, signedIn: !!input.userId, enrolled });
   if (decision !== "allowed") return { allowed: false, reason: decision };
   if (!row.provider || !row.providerAssetId) return { allowed: false, reason: "no-video" };

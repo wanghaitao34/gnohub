@@ -58,6 +58,9 @@ Stripe for gnohub.com: add a webhook endpoint `https://<site>/api/webhooks/strip
 `checkout.session.expired` and `charge.refunded`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 Access to a course is granted only by that verified webhook, never by the return from checkout.
 
+Test accounts: `ALL_ACCESS_EMAILS` (optional, comma separated) lists email addresses that can watch every
+course, including ones added later, without buying. Checked on the server at sign-in time; redeploy after changing it.
+
 Supabase Auth settings for gnohub.com:
 - Sign-in is by one-time email code. In Authentication → Email Templates, make the **Magic Link** and
   **Confirm signup** templates show the code with `{{ .Token }}`.
