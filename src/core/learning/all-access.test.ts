@@ -15,4 +15,13 @@ describe("all-access list", () => {
     expect(hasAllAccess(null, list)).toBe(false);
     expect(hasAllAccess("tester+1@example.com", parseEmailList(undefined))).toBe(false);
   });
+
+  it("matches every address of a domain written as @domain", () => {
+    const domains = parseEmailList("@JBZY.ai, owner@example.com, @, @nodot");
+    expect([...domains]).toEqual(["@jbzy.ai", "owner@example.com"]);
+    expect(hasAllAccess("Anyone@jbzy.ai", domains)).toBe(true);
+    expect(hasAllAccess("someone@notjbzy.ai", domains)).toBe(false);
+    expect(hasAllAccess("someone@jbzy.ai.evil.com", domains)).toBe(false);
+    expect(hasAllAccess("@jbzy.ai", domains)).toBe(false);
+  });
 });
