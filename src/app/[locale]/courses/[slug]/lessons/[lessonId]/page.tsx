@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PreviewBadge } from "@/components/course/preview-badge";
+import { StreamFrame } from "@/components/learn/stream-frame";
 import { LearnHeader } from "@/components/learn-header";
 import { buttonClasses } from "@/components/ui/button";
 import type { CourseDetail } from "@/core/catalog/types";
@@ -50,6 +52,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
   const totalMinutes = Math.round(course.durationSeconds / 60);
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
   const lessonHref = (id: string) => `/courses/${course.slug}/lessons/${id}`;
+  const isFree = course.price.amountMinor === 0;
 
   return (
     <>
@@ -124,7 +127,9 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/course
                                 <span className="text-mute mt-0.5 flex items-center gap-2 text-xs tabular-nums">
                                   {current ? <span className="sr-only">{t("current")}</span> : null}
                                   {mmss(l.durationSeconds)}
-                                  {l.isPreview ? <span className="text-accent font-medium">{tc("preview")}</span> : null}
+                                  {l.isPreview && !isFree ? (
+                                    <PreviewBadge courseId={course.id} label={tc("preview")} className="text-accent font-medium" />
+                                  ) : null}
                                 </span>
                               </span>
                             </Link>
@@ -223,16 +228,7 @@ async function Player({
   const [t, result] = await Promise.all([getTranslations("Lesson"), getLessonPlayback(courseId, lessonId, captionLanguage)]);
 
   if (result.state === "ready") {
-    return (
-      <iframe
-        src={result.playback.embedUrl}
-        title={title}
-        className="absolute inset-0 h-full w-full border-0"
-        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-    );
+    return <StreamFrame src={result.playback.embedUrl} title={title} />;
   }
 
   const copy = {

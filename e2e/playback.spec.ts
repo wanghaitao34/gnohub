@@ -35,6 +35,8 @@ test("preview lessons play for everyone, other lessons only for students", async
 
   await page.goto(`/en/courses/ai-literacy/lessons/${preview.id}`);
   await expect(player).toHaveAttribute("src", /cloudflarestream\.com\/[\w-]+\.[\w-]+\.[\w-]+\/iframe\?defaultTextTrack=zh$/);
+  const outline = page.getByRole("navigation", { name: "Course content" });
+  await expect(outline.getByText("Preview").first()).toBeVisible();
 
   await page.goto(`/en/courses/ai-literacy/lessons/${paid.id}`);
   await expect(page.getByText("Sign in to watch this lesson.")).toBeVisible();
@@ -51,6 +53,14 @@ test("preview lessons play for everyone, other lessons only for students", async
     select id, ${paid.course_id}, 'free' from users where email = ${email}`;
   await page.reload();
   await expect(player).toBeVisible();
+  // Students already have every lesson, so nothing is marked as a preview.
+  await expect(outline.getByText("Preview")).toHaveCount(0);
+
+  // Moving to another lesson unloads the hidden one's player, so its sound stops.
+  await outline.locator("details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+  await outline.locator(`a[href$="/lessons/${preview.id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/lessons/${preview.id}$`));
+  await expect(page.locator('iframe[src="about:blank"]')).toHaveCount(1);
 
   // The course page now leads straight to the first lesson.
   await page.goto("/en/courses/ai-literacy");

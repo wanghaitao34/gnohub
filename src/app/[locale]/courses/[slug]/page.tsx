@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CourseGrid } from "@/components/course/course-card";
 import { CourseCover } from "@/components/course/course-cover";
+import { PreviewBadge } from "@/components/course/preview-badge";
 import { PurchaseBox, PurchaseBoxFallback } from "@/components/course/purchase-box";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -129,7 +130,11 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                         >
                           <span className="flex-1">{l.title}</span>
                           {l.isPreview && !isFree ? (
-                            <span className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold">{t("preview")}</span>
+                            <PreviewBadge
+                              courseId={course.id}
+                              label={t("preview")}
+                              className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold"
+                            />
                           ) : null}
                           <span className="text-mute text-sm tabular-nums">{mmss(l.durationSeconds)}</span>
                         </Link>

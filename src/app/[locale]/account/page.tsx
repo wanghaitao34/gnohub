@@ -59,11 +59,16 @@ async function AccountContent({ locale }: { locale: string }) {
         <PreferencesForm account={account} locales={region.locales} markets={region.markets.map((m) => m.id)} />
       </div>
 
-      <div className="border-line mt-12 border-t pt-8">
-        <h2 className="text-xl font-semibold">{t("danger")}</h2>
-        <p className="text-mute mt-2 mb-6 text-sm">{t("dangerLead")}</p>
-        <DeleteAccountForm />
-      </div>
+      {/* Kept out of the way on purpose: a small grey link in the corner that opens the confirmation. */}
+      <details className="group mt-24 text-right">
+        <summary className="text-mute/70 hover:text-mute inline-block cursor-pointer list-none text-xs [&::-webkit-details-marker]:hidden">
+          {t("danger")}
+        </summary>
+        <div className="border-line mt-4 rounded-xl border p-5 text-left">
+          <p className="text-mute mb-4 text-sm">{t("dangerLead")}</p>
+          <DeleteAccountForm />
+        </div>
+      </details>
     </>
   );
 }
