@@ -3,10 +3,13 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CourseGrid } from "@/components/course/course-card";
 import { CourseCover } from "@/components/course/course-cover";
+import { CourseFinishedSeed } from "@/components/learn/finished-seed-server";
+import { FinishedMark } from "@/components/learn/progress-marks";
 import { PreviewBadge } from "@/components/course/preview-badge";
 import { AccessBox, AccessBoxFallback } from "@/components/course/access-box";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import type { CourseDetail } from "@/core/catalog/types";
 import { getCourse, listCourses } from "@/server/catalog";
 import { SiteChrome } from "@/components/site-chrome";
 
@@ -38,15 +41,14 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
     const m = Math.round(s / 60);
     return tc("duration", { hours: Math.floor(m / 60), minutes: m % 60 });
   };
-  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
-  const firstLessonId = course.chapters[0]?.lessons[0]?.id ?? null;
+  const lessonIds = course.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
   const previewLessonId = course.chapters.flatMap((ch) => ch.lessons).find((l) => l.isPreview)?.id ?? null;
   const others = related.filter((c) => c.id !== course.id).slice(0, 3);
 
   const purchase = (layout: "panel" | "bar") => (
     <Suspense fallback={<AccessBoxFallback layout={layout} />}>
-      <AccessBox slug={course.slug} firstLessonId={firstLessonId} previewLessonId={previewLessonId} layout={layout} />
+      <AccessBox courseId={course.id} slug={course.slug} lessonIds={lessonIds} previewLessonId={previewLessonId} layout={layout} />
     </Suspense>
   );
 
@@ -112,37 +114,10 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
             </ul>
 
             <h2 className="mt-12 mb-4 text-2xl font-bold">{t("syllabus")}</h2>
-            <div className="grid gap-3">
-              {course.chapters.map((ch, i) => (
-                <details key={ch.id} open={i < 2} className="border-line overflow-hidden rounded-2xl border">
-                  <summary className="bg-soft flex min-h-12 cursor-pointer items-center justify-between gap-3 px-5 py-3 font-semibold dark:bg-white/5">
-                    <span>{t("chapterTitle", { number: i + 1, title: ch.title })}</span>
-                    <span className="text-mute text-sm font-normal whitespace-nowrap">
-                      {tc("lessons", { count: ch.lessons.length })}
-                    </span>
-                  </summary>
-                  <ol>
-                    {ch.lessons.map((l) => (
-                      <li key={l.id} className="border-line border-t">
-                        <Link
-                          href={`/courses/${course.slug}/lessons/${l.id}`}
-                          className="hover:bg-soft flex min-h-12 items-center gap-3 px-5 py-2 dark:hover:bg-white/5"
-                        >
-                          <span className="flex-1">{l.title}</span>
-                          {l.isPreview ? (
-                            <PreviewBadge
-                              label={t("preview")}
-                              className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold"
-                            />
-                          ) : null}
-                          <span className="text-mute text-sm tabular-nums">{mmss(l.durationSeconds)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              ))}
-            </div>
+            <Syllabus course={course} />
+            <Suspense fallback={null}>
+              <CourseFinishedSeed courseId={course.id} lessonIds={lessonIds} />
+            </Suspense>
           </div>
 
           {others.length ? (
@@ -159,5 +134,45 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
         </div>
       </>
     </SiteChrome>
+  );
+}
+
+/** The course outline; finished lessons are ticked off in the browser (see CourseFinishedSeed). */
+async function Syllabus({ course }: { course: CourseDetail }) {
+  const [t, tc] = await Promise.all([getTranslations("Course"), getTranslations("Common")]);
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return (
+    <div className="grid gap-3">
+      {course.chapters.map((ch, i) => (
+        <details key={ch.id} open={i < 2} className="border-line overflow-hidden rounded-2xl border">
+          <summary className="bg-soft flex min-h-12 cursor-pointer items-center justify-between gap-3 px-5 py-3 font-semibold dark:bg-white/5">
+            <span>{t("chapterTitle", { number: i + 1, title: ch.title })}</span>
+            <span className="text-mute text-sm font-normal whitespace-nowrap">
+              {tc("lessons", { count: ch.lessons.length })}
+            </span>
+          </summary>
+          <ol>
+            {ch.lessons.map((l) => (
+              <li key={l.id} className="border-line border-t">
+                <Link
+                  href={`/courses/${course.slug}/lessons/${l.id}`}
+                  className="hover:bg-soft flex min-h-12 items-center gap-3 px-5 py-2 dark:hover:bg-white/5"
+                >
+                  <span className="flex-1">{l.title}</span>
+                  <FinishedMark lessonId={l.id} label={t("finished")} />
+                  {l.isPreview ? (
+                    <PreviewBadge
+                      label={t("preview")}
+                      className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold"
+                    />
+                  ) : null}
+                  <span className="text-mute text-sm tabular-nums">{mmss(l.durationSeconds)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </div>
   );
 }

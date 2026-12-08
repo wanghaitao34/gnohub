@@ -77,7 +77,10 @@
     "membersOnly": "Subscribe to watch every course",
     "fromPrice": "From {price}/month",
     "subscribe": "Subscribe",
-    "watchPreview": "Watch a free preview"
+    "watchPreview": "Watch a free preview",
+    "finished": "Finished",
+    "progress": "{done} of {total} lessons finished",
+    "continueLearning": "Continue learning"
   },
   "NotFound": {
     "title": "Page not found",
@@ -150,7 +153,13 @@
     "notMember": "You're not a member yet. Subscribe to watch every course.",
     "subscribe": "Subscribe",
     "manageBilling": "Manage subscription and billing",
-    "passForever": "Lifetime membership from a redeem code: you can watch every course, always."
+    "passForever": "Lifetime membership from a redeem code: you can watch every course, always.",
+    "learning": "My learning",
+    "learningEmpty": "You haven't started a course yet.",
+    "browseCourses": "Browse courses",
+    "learningProgress": "{done} of {total} lessons finished",
+    "continueLearning": "Continue",
+    "rewatch": "Watch again"
   },
   "Checkout": {
     "title": "Subscription",
@@ -176,7 +185,9 @@
     "statDuration": "Length",
     "statLanguage": "Language",
     "subscribeToWatch": "Subscribe to watch every lesson of every course.",
-    "subscribe": "Subscribe"
+    "subscribe": "Subscribe",
+    "finished": "Finished",
+    "finishedCount": "{done}/{total} finished"
   },
   "Admin": {
     "title": "Admin",

@@ -77,7 +77,10 @@
     "membersOnly": "订阅会员，畅看全部课程",
     "fromPrice": "{price}/月起",
     "subscribe": "订阅会员",
-    "watchPreview": "免费试看"
+    "watchPreview": "免费试看",
+    "finished": "已看完",
+    "progress": "已看完 {done}/{total} 节",
+    "continueLearning": "继续学习"
   },
   "NotFound": {
     "title": "页面不存在",
@@ -150,7 +153,13 @@
     "notMember": "你还不是会员。订阅后可以观看全部课程。",
     "subscribe": "订阅会员",
     "manageBilling": "管理订阅和付款",
-    "passForever": "兑换码开通的永久会员，可以一直观看全部课程。"
+    "passForever": "兑换码开通的永久会员，可以一直观看全部课程。",
+    "learning": "我的学习",
+    "learningEmpty": "还没有开始学习的课程。",
+    "browseCourses": "去看看课程",
+    "learningProgress": "已看完 {done}/{total} 节",
+    "continueLearning": "继续学习",
+    "rewatch": "再看一遍"
   },
   "Checkout": {
     "title": "订阅",
@@ -176,7 +185,9 @@
     "statDuration": "总时长",
     "statLanguage": "语言",
     "subscribeToWatch": "订阅会员后可以观看全部课程的所有课时。",
-    "subscribe": "订阅会员"
+    "subscribe": "订阅会员",
+    "finished": "已看完",
+    "finishedCount": "已看完 {done}/{total}"
   },
   "Admin": {
     "title": "管理后台",

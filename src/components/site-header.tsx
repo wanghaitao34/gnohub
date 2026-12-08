@@ -17,7 +17,7 @@ export function SiteHeader() {
         <nav className="ml-auto flex items-center gap-1 text-sm font-medium whitespace-nowrap">
           <Link href="/courses" className="hover:bg-soft rounded-lg px-3 py-2 dark:hover:bg-white/5">{t("courses")}</Link>
           <Link href="/pricing" className="hover:bg-soft rounded-lg px-3 py-2 dark:hover:bg-white/5">{t("pricing")}</Link>
-          <span className="text-mute hidden px-3 py-2 sm:inline">{t("myLearning")}</span>
+          <Link href="/account#learning" className="hover:bg-soft hidden rounded-lg px-3 py-2 sm:inline dark:hover:bg-white/5">{t("myLearning")}</Link>
           <Suspense fallback={<span className="inline-block w-16" />}>
             <UserNav />
           </Suspense>

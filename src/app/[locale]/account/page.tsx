@@ -2,6 +2,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Suspense } from "react";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { PreferencesForm } from "@/components/account/preferences-form";
+import { ProgressBar } from "@/components/course/access-box";
 import { buttonClasses } from "@/components/ui/button";
 import { getRegionConfig } from "@/config/region";
 import { ensureAccount, getAccount } from "@/core/account/account";
@@ -12,6 +13,9 @@ import { signOutAction } from "@/server/account-actions";
 import { isAllAccessUser } from "@/server/access";
 import { billingPortalAction } from "@/server/billing-actions";
 import { getCurrentUser } from "@/server/auth/session";
+import { getCourse, listCourses } from "@/server/catalog";
+import { pickResumeLesson } from "@/core/learning/progress";
+import { viewerCourseProgress, viewerStartedCourses } from "@/server/progress";
 import { SiteChrome } from "@/components/site-chrome";
 
 const region = getRegionConfig();
@@ -55,6 +59,11 @@ async function AccountContent({ locale }: { locale: string }) {
             {t("signOut")}
           </button>
         </form>
+      </div>
+
+      <div id="learning" className="border-line mt-10 scroll-mt-20 border-t pt-8">
+        <h2 className="mb-4 text-xl font-semibold">{t("learning")}</h2>
+        <MyLearning locale={locale} />
       </div>
 
       <div className="border-line mt-10 border-t pt-8">
@@ -124,5 +133,56 @@ async function MembershipStatus({ userId, allAccess }: { userId: string; allAcce
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Courses the person has started, most recent first, each with a link to carry on. */
+async function MyLearning({ locale }: { locale: string }) {
+  const [t, started, catalog] = await Promise.all([getTranslations("Account"), viewerStartedCourses(), listCourses({ locale })]);
+  const byId = new Map(catalog.map((c) => [c.id, c]));
+  const items = (
+    await Promise.all(
+      started.map(async (s) => {
+        const summary = byId.get(s.courseId);
+        if (!summary) return null;
+        const [course, progress] = await Promise.all([getCourse(summary.slug, locale), viewerCourseProgress(s.courseId)]);
+        if (!course) return null;
+        const lessonIds = course.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
+        const resumeId = pickResumeLesson(lessonIds, progress) ?? lessonIds[0];
+        return { course, done: s.completedLessons, total: lessonIds.length, resumeId };
+      }),
+    )
+  ).filter((i) => i !== null);
+
+  if (!items.length) {
+    return (
+      <p className="text-mute">
+        {t("learningEmpty")}{" "}
+        <Link href="/courses" className="text-accent hover:underline">
+          {t("browseCourses")}
+        </Link>
+      </p>
+    );
+  }
+
+  return (
+    <ul className="grid gap-3">
+      {items.map(({ course, done, total, resumeId }) => (
+        <li key={course.id} className="border-line flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border p-4">
+          <div className="grid min-w-48 flex-1 gap-2">
+            <Link href={`/courses/${course.slug}`} className="font-semibold hover:underline">
+              {course.title}
+            </Link>
+            <ProgressBar done={done} total={total} />
+            <p className="text-mute text-xs tabular-nums">{t("learningProgress", { done, total })}</p>
+          </div>
+          {resumeId ? (
+            <Link href={`/courses/${course.slug}/lessons/${resumeId}`} className={buttonClasses(done >= total ? "secondary" : "primary")}>
+              {done >= total ? t("rewatch") : t("continueLearning")}
+            </Link>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
