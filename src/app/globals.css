@@ -31,7 +31,7 @@
   }
 }
 
-/* Lesson player: floating controls over a gradient, captions that move with the controls. */
+/* Lesson player: a floating frosted-glass bar; captions we draw and move with it. */
 .gh-player {
   --media-primary-color: #fff;
   --media-secondary-color: transparent;
@@ -39,84 +39,77 @@
   --media-control-hover-background: transparent;
   --media-cursor: pointer;
   --media-font-family: inherit;
-  --media-control-height: 22px;
-  --media-button-padding: 10px;
-  --media-range-track-height: 3px;
+  --media-text-color: #fff;
+  --media-control-height: 20px;
+  --media-button-padding: 9px;
+  --media-range-track-height: 4px;
   --media-range-track-border-radius: 999px;
-  --media-range-track-background: rgb(255 255 255 / 0.25);
-  --media-time-range-buffered-color: rgb(255 255 255 / 0.4);
-  --media-range-bar-color: var(--color-accent, #3d5afe);
+  --media-range-track-background: rgb(255 255 255 / 0.28);
+  --media-time-range-buffered-color: rgb(255 255 255 / 0.45);
+  --media-range-bar-color: #fff;
   --media-range-thumb-background: #fff;
-  --media-range-thumb-width: 13px;
-  --media-range-thumb-height: 13px;
-  --media-range-thumb-opacity: 0;
-  --media-range-thumb-transition: opacity 0.15s;
-  --media-range-segment-hover-height: 5px;
+  --media-range-thumb-width: 12px;
+  --media-range-thumb-height: 12px;
   --media-tooltip-background: rgb(20 22 26 / 0.92);
   --media-tooltip-border-radius: 6px;
   --media-preview-time-background: rgb(20 22 26 / 0.92);
   --media-preview-time-border-radius: 6px;
-  --media-text-color: #fff;
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
 }
-.gh-player-scrim {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 42%;
-  pointer-events: none;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.28) 55%, transparent);
-}
-.gh-player-progress {
-  width: 100%;
-  height: 22px;
-  --media-range-padding-left: 18px;
-  --media-range-padding-right: 18px;
-  --media-control-padding: 8px;
-}
-.gh-player-progress:hover {
-  --media-range-track-height: 5px;
-  --media-range-thumb-opacity: 1;
-}
 .gh-player-bar {
-  width: 100%;
-  padding: 0 8px 6px;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  margin: 0 16px 14px;
   align-items: center;
+  gap: 2px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  background: rgb(30 32 38 / 0.45);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
-.gh-player-bar > * {
-  border-radius: 999px;
+.gh-player-bar > :not(.gh-player-progress, .gh-player-time) {
+  border-radius: 10px;
   transition: background 0.15s;
 }
-.gh-player-bar > *:not(span, .gh-player-volume, .gh-player-time):hover {
-  background: rgb(255 255 255 / 0.14);
+.gh-player-bar > :not(.gh-player-progress, .gh-player-time):hover {
+  background: rgb(255 255 255 / 0.16);
 }
-.gh-player-volume {
-  width: 0;
-  padding: 0;
-  opacity: 0;
-  transition: width 0.2s, opacity 0.2s;
-}
-.gh-player-bar:has(media-mute-button:hover, .gh-player-volume:hover, .gh-player-volume:focus-within) .gh-player-volume {
-  width: 84px;
-  padding: 0 8px;
-  opacity: 1;
+.gh-player-progress {
+  flex: 1;
+  height: 30px;
+  --media-control-padding: 6px;
 }
 .gh-player-time {
   font-size: 13px;
-  color: rgb(255 255 255 / 0.85);
+  padding: 0 6px;
+}
+@container (max-width: 520px) {
+  .gh-player-bar {
+    width: calc(100% - 16px);
+    margin: 0 8px 8px;
+    padding: 2px 4px;
+  }
+  .gh-player-bar media-pip-button,
+  .gh-player-bar media-playback-rate-button,
+  .gh-player-bar media-duration-display {
+    display: none;
+  }
 }
 .gh-player-big-play {
-  --media-control-height: 34px;
-  --media-button-padding: 22px;
+  --media-control-height: 30px;
+  --media-button-padding: 26px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.38);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
-  transition: transform 0.15s, background 0.15s;
+  background: rgb(30 32 38 / 0.4);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 8px 30px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s;
 }
 .gh-player-big-play:hover {
   transform: scale(1.06);
-  background: rgb(0 0 0 / 0.5);
 }
 /* The big button only shows while paused. */
 .gh-player:not([mediapaused]) .gh-player-big-play {
@@ -124,28 +117,36 @@
 }
 .gh-player-captions {
   position: absolute;
-  inset: auto 4% 5% 4%;
+  left: 4%;
+  right: 4%;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  transition: bottom 0.22s ease;
+  transition: bottom 0.25s ease;
 }
-.gh-player-captions[data-raised] {
-  bottom: 80px;
+.gh-player-captions[data-dragging] {
+  transition: none;
 }
 .gh-player-captions p {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.1em;
+  gap: 0.12em;
   margin: 0;
-  font-size: clamp(14px, 2.6cqw, 30px);
+  font-size: clamp(14px, 2.5cqw, 30px);
   line-height: 1.35;
   text-align: center;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.gh-player-captions p:active {
+  cursor: grabbing;
 }
 .gh-player-captions span {
-  padding: 0.12em 0.5em;
+  padding: 0.14em 0.55em;
   border-radius: 0.3em;
-  background: rgb(0 0 0 / 0.62);
+  background: rgb(0 0 0 / 0.6);
   color: #fff;
 }
