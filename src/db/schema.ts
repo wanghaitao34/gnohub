@@ -310,14 +310,16 @@ export const subscriptions = pgTable(
 ).enableRLS();
 
 /**
- * Codes that give free membership for a number of months (gifts, partners, giveaways).
+ * Codes that give free membership for a number of months, or forever when `months`
+ * is null (gifts, partners, giveaways).
  * Stored normalized (upper case, no spaces). Discounts on paid plans are coupons at
  * the payment provider instead.
  */
 export const redeemCodes = pgTable("redeem_codes", {
   id: uuid("id").primaryKey().defaultRandom(),
   code: text("code").notNull().unique(),
-  months: integer("months").notNull(),
+  /** Null: the membership never ends. */
+  months: integer("months"),
   maxRedemptions: integer("max_redemptions").notNull().default(1),
   redemptionCount: integer("redemption_count").notNull().default(0),
   expiresAt: timestamp("expires_at", { withTimezone: true }),
@@ -326,7 +328,7 @@ export const redeemCodes = pgTable("redeem_codes", {
   ...timestamps,
 }).enableRLS();
 
-/** Free membership for a period, e.g. from a redeem code. Removed with the account. */
+/** Free membership for a period, or forever when `endsAt` is null, e.g. from a redeem code. Removed with the account. */
 export const accessPasses = pgTable(
   "access_passes",
   {
@@ -336,7 +338,7 @@ export const accessPasses = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     redeemCodeId: uuid("redeem_code_id").references(() => redeemCodes.id, { onDelete: "set null" }),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
-    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

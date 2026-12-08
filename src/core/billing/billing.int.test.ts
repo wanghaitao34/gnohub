@@ -102,6 +102,38 @@ describe.skipIf(!url)("membership billing", () => {
     expect(await listBillingSubscriptions(db, userId, "stripe")).toEqual([]);
   });
 
+  it("gives a lifetime membership from a code without months, which wins over a subscription", async () => {
+    const forever = `T${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+    const timed = `T${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+    codes.push(forever, timed);
+    await createRedeemCodes(db, { code: forever, quantity: 1, months: null, maxRedemptions: 5, expiresAt: null, note: null });
+    await createRedeemCodes(db, { code: timed, quantity: 1, months: 3, maxRedemptions: 5, expiresAt: null, note: null });
+    const userId = await newUser();
+    const now = new Date("2030-01-15T00:00:00Z");
+
+    // A timed pass first, then the lifetime code on top of it.
+    expect(await redeemCode(db, userId, timed, now)).toMatchObject({ ok: true, months: 3 });
+    expect(await redeemCode(db, userId, forever, now)).toEqual({ ok: true, months: null, endsAt: null });
+    expect(await getMembership(db, userId, now)).toEqual({ kind: "pass", endsAt: null });
+    // Still a member long after any period would have ended.
+    expect(await getMembership(db, userId, new Date("2099-01-01T00:00:00Z"))).toEqual({ kind: "pass", endsAt: null });
+    // A subscription does not hide it.
+    await applySubscription(db, "stripe", snapshot(userId));
+    expect(await getMembership(db, userId)).toEqual({ kind: "pass", endsAt: null });
+
+    // Another code is refused without using it up.
+    const other = await newUser();
+    expect(await redeemCode(db, other, timed, now)).toMatchObject({ ok: true });
+    const [before] = await db.select().from(s.redeemCodes).where(eq(s.redeemCodes.code, timed));
+    const third = `T${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+    codes.push(third);
+    await createRedeemCodes(db, { code: third, quantity: 1, months: 1, maxRedemptions: 5, expiresAt: null, note: null });
+    expect(await redeemCode(db, userId, third, now)).toEqual({ ok: false, error: "already-permanent" });
+    const [after] = await db.select().from(s.redeemCodes).where(eq(s.redeemCodes.code, third));
+    expect(after.redemptionCount).toBe(0);
+    expect(before.redemptionCount).toBe(2);
+  });
+
   it("ignores subscriptions it cannot match to a plan price", async () => {
     const userId = await newUser();
     expect(await applySubscription(db, "stripe", snapshot(userId, { priceId: null }))).toBe("unknown-price");

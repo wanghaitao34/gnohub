@@ -30,6 +30,8 @@ export function RedeemForm() {
       <p role="status" className="text-sm">
         {state.error ? (
           <span className="text-red-600 dark:text-red-400">{t(`redeemErrors.${state.error}`)}</span>
+        ) : state.permanent ? (
+          <span className="text-emerald-700 dark:text-emerald-400">{t("redeemedPermanent")}</span>
         ) : state.endsAt ? (
           <span className="text-emerald-700 dark:text-emerald-400">
             {t("redeemed", { months: state.months ?? 0, date: format.dateTime(new Date(state.endsAt), { dateStyle: "long" }) })}

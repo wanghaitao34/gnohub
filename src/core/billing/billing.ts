@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Currency } from "@/config/regions/types";
 import type { BillingInterval, SubscriptionSnapshot } from "@/core/providers/payment";
@@ -116,10 +116,20 @@ export type Membership =
       /** True when it will not renew: access ends at endsAt. */
       cancelAtPeriodEnd: boolean;
     }
-  | { kind: "pass"; endsAt: Date };
+  /** endsAt null: a member forever (from a permanent redeem code). */
+  | { kind: "pass"; endsAt: Date | null };
 
-/** What currently lets the person watch every course, if anything. A subscription wins over a pass. */
+/**
+ * What currently lets the person watch every course, if anything. A pass that never
+ * ends wins (nothing to renew or pay), then a subscription, then a pass for a period.
+ */
 export async function getMembership(db: Db, userId: string, now = new Date()): Promise<Membership | null> {
+  const [forever] = await db
+    .select({ id: s.accessPasses.id })
+    .from(s.accessPasses)
+    .where(and(eq(s.accessPasses.userId, userId), isNull(s.accessPasses.endsAt)))
+    .limit(1);
+  if (forever) return { kind: "pass", endsAt: null };
   const [sub] = await db
     .select({
       status: s.subscriptions.status,

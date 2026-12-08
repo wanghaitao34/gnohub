@@ -95,4 +95,12 @@ test("an admin sets membership prices and creates redeem codes", async ({ page }
   await codes.locator('input[name="months"]').fill("3");
   await codes.getByRole("button", { name: "生成兑换码" }).click();
   await expect(page.getByRole("cell", { name: code, exact: true })).toBeVisible();
+
+  // A lifetime code: no months needed.
+  const forever = `${code}L`;
+  await codes.locator('input[name="code"]').fill(forever);
+  await codes.locator('input[name="months"]').fill("");
+  await codes.getByLabel(/永久会员/).check();
+  await codes.getByRole("button", { name: "生成兑换码" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(forever) }).getByRole("cell", { name: "永久", exact: true })).toBeVisible();
 });

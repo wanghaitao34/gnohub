@@ -121,3 +121,20 @@ test("a redeem code opens every course for its months", async ({ page }) => {
   await page.goto("/zh-CN/account");
   await expect(page.getByText(/^兑换码开通的会员，有效期到/)).toBeVisible();
 });
+
+test("a lifetime redeem code opens every course for good, with no push to subscribe", async ({ page }) => {
+  const project = test.info().project.name;
+  const code = `LIFE${Date.now()}${project === "desktop" ? "D" : "M"}`;
+  await sql`insert into redeem_codes (code, months, max_redemptions) values (${code}, null, 1)`;
+
+  await signIn(page, uniqueEmail("life", project), "zh-CN", "/zh-CN/sign-in?next=/pricing");
+  await expect(page).toHaveURL(/\/zh-CN\/pricing$/);
+  await page.getByLabel("兑换码").fill(code);
+  await page.getByRole("button", { name: "兑换", exact: true }).click();
+  await expect(page.getByText("兑换成功，你已是永久会员，可以一直观看全部课程。")).toBeVisible();
+  await expect(page.getByText("你已经可以观看全部课程")).toBeVisible();
+
+  await page.goto("/zh-CN/account");
+  await expect(page.getByText("兑换码开通的永久会员，可以一直观看全部课程。")).toBeVisible();
+  await expect(page.getByRole("link", { name: "订阅会员" })).toHaveCount(0);
+});

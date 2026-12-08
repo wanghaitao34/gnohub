@@ -1,9 +1,9 @@
 import { randomInt } from "node:crypto";
-import { and, desc, eq, max, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, max, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as s from "@/db/schema";
 
-/** Redeem codes: free membership for a number of months, handed out by the admin. */
+/** Redeem codes: free membership for a number of months, or forever, handed out by the admin. */
 
 type Db = PostgresJsDatabase<typeof s>;
 
@@ -30,19 +30,20 @@ export function addMonths(date: Date, months: number): Date {
   return d;
 }
 
-export type RedeemError = "invalid-code" | "expired" | "used-up" | "already-redeemed";
+export type RedeemError = "invalid-code" | "expired" | "used-up" | "already-redeemed" | "already-permanent";
 
 /**
  * Redeem a code for the user. Runs in one transaction with the code row locked,
  * so a code with N uses is never redeemed more than N times. Time from several
- * codes adds up: a new pass starts when the person's latest pass ends.
+ * codes adds up: a new pass starts when the person's latest pass ends. A code
+ * without months gives a pass that never ends (endsAt and months null).
  */
 export async function redeemCode(
   db: Db,
   userId: string,
   input: string,
   now = new Date(),
-): Promise<{ ok: true; endsAt: Date; months: number } | { ok: false; error: RedeemError }> {
+): Promise<{ ok: true; endsAt: Date | null; months: number | null } | { ok: false; error: RedeemError }> {
   const code = normalizeRedeemCode(input);
   if (!code) return { ok: false, error: "invalid-code" };
   return db.transaction(async (tx) => {
@@ -55,10 +56,21 @@ export async function redeemCode(
       .where(and(eq(s.accessPasses.redeemCodeId, row.id), eq(s.accessPasses.userId, userId)));
     if (already) return { ok: false as const, error: "already-redeemed" as const };
     if (row.redemptionCount >= row.maxRedemptions) return { ok: false as const, error: "used-up" as const };
+    // A member forever gains nothing; keep the use for someone else.
+    const [forever] = await tx
+      .select({ id: s.accessPasses.id })
+      .from(s.accessPasses)
+      .where(and(eq(s.accessPasses.userId, userId), isNull(s.accessPasses.endsAt)))
+      .limit(1);
+    if (forever) return { ok: false as const, error: "already-permanent" as const };
 
-    const [latest] = await tx.select({ endsAt: max(s.accessPasses.endsAt) }).from(s.accessPasses).where(eq(s.accessPasses.userId, userId));
-    const startsAt = latest?.endsAt && latest.endsAt > now ? latest.endsAt : now;
-    const endsAt = addMonths(startsAt, row.months);
+    let startsAt = now;
+    let endsAt: Date | null = null;
+    if (row.months !== null) {
+      const [latest] = await tx.select({ endsAt: max(s.accessPasses.endsAt) }).from(s.accessPasses).where(eq(s.accessPasses.userId, userId));
+      if (latest?.endsAt && latest.endsAt > now) startsAt = latest.endsAt;
+      endsAt = addMonths(startsAt, row.months);
+    }
     await tx.insert(s.accessPasses).values({ userId, redeemCodeId: row.id, startsAt, endsAt });
     await tx
       .update(s.redeemCodes)
@@ -72,7 +84,8 @@ export interface NewRedeemCodes {
   /** A chosen code (e.g. WELCOME2027); when absent, `quantity` random codes are generated. */
   code: string | null;
   quantity: number;
-  months: number;
+  /** Null: membership forever. */
+  months: number | null;
   maxRedemptions: number;
   expiresAt: Date | null;
   note: string | null;

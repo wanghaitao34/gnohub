@@ -58,7 +58,9 @@ async function Content({ params, searchParams }: PageProps<"/[locale]/admin/user
                   <td>{u.displayName}</td>
                   <td>{u.market}</td>
                   <td className="whitespace-nowrap">
-                    {u.memberUntil ? (
+                    {u.memberForever ? (
+                      t("users.memberForever")
+                    ) : u.memberUntil ? (
                       <>
                         {t("users.memberUntil")} <LocalTime value={u.memberUntil} dateOnly />
                       </>
