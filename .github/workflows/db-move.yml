@@ -53,6 +53,7 @@ jobs:
           echo "objects to restore: $(grep -cvE '^;' work/restore.list)"
       - name: Copy into gnohub-global
         run: |
+          OLD=${OLD/:6543\//:5432/}; NEW=${NEW/:6543\//:5432/}  # pg_dump needs the session pooler port
           mode=$(tr -d '[:space:]' < .github/db-move/MODE)
           echo "mode: $mode"
           [ "$mode" = "move" ] || { echo "check only, nothing written"; exit 0; }
