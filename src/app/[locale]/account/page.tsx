@@ -100,7 +100,7 @@ async function MembershipStatus({ userId, allAccess }: { userId: string; allAcce
         ? t("subscriptionPastDue", { plan })
         : t("subscriptionRenews", { plan, date: date(membership.endsAt) });
   } else if (membership?.kind === "pass") {
-    text = t("passUntil", { date: date(membership.endsAt) });
+    text = membership.endsAt ? t("passUntil", { date: date(membership.endsAt) }) : t("passForever");
   } else {
     text = allAccess ? t("allAccess") : t("notMember");
   }
@@ -109,7 +109,8 @@ async function MembershipStatus({ userId, allAccess }: { userId: string; allAcce
     <div className="grid gap-4">
       <p>{text}</p>
       <div className="flex flex-wrap gap-2">
-        {membership?.kind !== "subscription" ? (
+        {/* A member forever is never sent to subscribe. */}
+        {membership?.kind !== "subscription" && !(membership && membership.endsAt === null) ? (
           <Link href="/pricing" className={buttonClasses(membership || allAccess ? "secondary" : "primary")}>
             {t("subscribe")}
           </Link>

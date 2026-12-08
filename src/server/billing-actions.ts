@@ -32,7 +32,9 @@ export async function subscribeAction(_prev: SubscribeState, form: FormData): Pr
   const user = await getCurrentUser();
   if (!user) return redirect({ href: `/sign-in?next=${encodeURIComponent("/pricing")}`, locale });
   // Already subscribed: changes go through the billing portal, not a second subscription.
-  if ((await getMembership(db, user.id))?.kind === "subscription") return redirect({ href: "/account", locale });
+  // A member forever has nothing to pay for.
+  const membership = await getMembership(db, user.id);
+  if (membership?.kind === "subscription" || (membership && membership.endsAt === null)) return redirect({ href: "/account", locale });
 
   const interval = form.get("interval") === "year" ? "year" : "month";
   const price = (await getViewerPlans())[interval];
@@ -63,7 +65,7 @@ export async function subscribeAction(_prev: SubscribeState, form: FormData): Pr
   redirectExternal(checkoutUrl);
 }
 
-export type RedeemState = { error?: RedeemError; endsAt?: string; months?: number };
+export type RedeemState = { error?: RedeemError; endsAt?: string; months?: number; permanent?: boolean };
 
 export async function redeemAction(_prev: RedeemState, form: FormData): Promise<RedeemState> {
   const user = await getCurrentUser();
@@ -71,6 +73,7 @@ export async function redeemAction(_prev: RedeemState, form: FormData): Promise<
   const result = await redeemCode(db, user.id, String(form.get("code") ?? ""));
   if (!result.ok) return { error: result.error };
   refresh();
+  if (result.endsAt === null || result.months === null) return { permanent: true };
   return { endsAt: result.endsAt.toISOString(), months: result.months };
 }
 

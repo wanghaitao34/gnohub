@@ -149,7 +149,8 @@
     "allAccess": "Your account can watch every course.",
     "notMember": "You're not a member yet. Subscribe to watch every course.",
     "subscribe": "Subscribe",
-    "manageBilling": "Manage subscription and billing"
+    "manageBilling": "Manage subscription and billing",
+    "passForever": "Lifetime membership from a redeem code: you can watch every course, always."
   },
   "Checkout": {
     "title": "Subscription",
@@ -293,7 +294,8 @@
         "member": "Membership",
         "joined": "Joined"
       },
-      "memberUntil": "until"
+      "memberUntil": "until",
+      "memberForever": "Lifetime"
     },
     "subscriptionStatus": {
       "active": "Active",
@@ -351,7 +353,7 @@
       "couponSummary": "{off} off, {span}",
       "unlimited": "Empty: unlimited",
       "codes": "Redeem codes",
-      "codesHint": "A redeem code gives free membership for some months. People enter it on the membership page, each code once per person.",
+      "codesHint": "A redeem code gives free membership for some months, or for life. People enter it on the membership page, each code once per person.",
       "code": "Code",
       "codeHint": "Leave empty to generate random codes.",
       "quantity": "Quantity",
@@ -369,7 +371,10 @@
       "active": "Active",
       "inactive": "Inactive",
       "disable": "Disable",
-      "enable": "Enable"
+      "enable": "Enable",
+      "permanent": "Lifetime membership (ignores months)",
+      "forever": "Lifetime",
+      "monthsHint": "1 to 36; tick lifetime for no end."
     }
   },
   "Pricing": {
@@ -407,7 +412,9 @@
       "invalid-code": "This code doesn't exist or is no longer active.",
       "expired": "This code has expired.",
       "used-up": "This code has been fully used.",
-      "already-redeemed": "You've already redeemed this code."
-    }
+      "already-redeemed": "You've already redeemed this code.",
+      "already-permanent": "You already have a lifetime membership."
+    },
+    "redeemedPermanent": "Done: you now have a lifetime membership to every course."
   }
 }

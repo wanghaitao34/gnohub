@@ -149,7 +149,8 @@
     "allAccess": "你的账户可以观看全部课程。",
     "notMember": "你还不是会员。订阅后可以观看全部课程。",
     "subscribe": "订阅会员",
-    "manageBilling": "管理订阅和付款"
+    "manageBilling": "管理订阅和付款",
+    "passForever": "兑换码开通的永久会员，可以一直观看全部课程。"
   },
   "Checkout": {
     "title": "订阅",
@@ -293,7 +294,8 @@
         "member": "会员",
         "joined": "注册时间"
       },
-      "memberUntil": "到"
+      "memberUntil": "到",
+      "memberForever": "永久"
     },
     "subscriptionStatus": {
       "active": "生效中",
@@ -351,7 +353,7 @@
       "couponSummary": "减 {off}，{span}",
       "unlimited": "留空表示不限",
       "codes": "兑换码",
-      "codesHint": "兑换码免费开通若干个月会员，用户在会员页面输入。同一个人只能用一次同一个码。",
+      "codesHint": "兑换码免费开通若干个月会员，或永久会员，用户在会员页面输入。同一个人只能用一次同一个码。",
       "code": "码",
       "codeHint": "留空则随机生成。",
       "quantity": "数量",
@@ -369,7 +371,10 @@
       "active": "可用",
       "inactive": "已停用",
       "disable": "停用",
-      "enable": "启用"
+      "enable": "启用",
+      "permanent": "永久会员（勾选后不看月数）",
+      "forever": "永久",
+      "monthsHint": "1 到 36 个月；要永久就勾选右边。"
     }
   },
   "Pricing": {
@@ -407,7 +412,9 @@
       "invalid-code": "兑换码不存在或已停用，请检查后重试。",
       "expired": "这个兑换码已过期。",
       "used-up": "这个兑换码已被用完。",
-      "already-redeemed": "你已经用过这个兑换码了。"
-    }
+      "already-redeemed": "你已经用过这个兑换码了。",
+      "already-permanent": "你已经是永久会员了，不需要再兑换。"
+    },
+    "redeemedPermanent": "兑换成功，你已是永久会员，可以一直观看全部课程。"
   }
 }

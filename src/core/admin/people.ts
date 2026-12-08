@@ -31,6 +31,8 @@ export async function listUsers(db: Db, search?: string) {
           union all
           select p.ends_at from access_passes p where p.user_id = users.id and p.ends_at > now()
         ) t)`.mapWith(s.subscriptions.currentPeriodEnd),
+      // A pass without an end: member forever.
+      memberForever: sql<boolean>`exists (select 1 from access_passes p where p.user_id = users.id and p.ends_at is null)`.mapWith(Boolean),
     })
     .from(s.users)
     .where(pattern ? or(ilike(s.users.email, pattern), ilike(s.users.displayName, pattern), ilike(s.users.phone, pattern)) : undefined)

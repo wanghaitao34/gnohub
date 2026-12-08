@@ -56,8 +56,9 @@ export function parseRedeemForm(get: Get, now: Date): Result<NewRedeemCodes, Red
   if (code !== null && !/^[A-Z0-9]{4,32}$/.test(code)) return fail("invalid-code");
   const quantity = code ? 1 : parseInteger(get("quantity") || "1", 1, 200);
   if (quantity === null) return fail("invalid-quantity");
-  const months = parseInteger(get("months"), 1, 36);
-  if (months === null) return fail("invalid-months");
+  // "permanent" checked: membership forever, the months field is ignored.
+  const months = get("permanent") ? null : parseInteger(get("months"), 1, 36);
+  if (months === null && !get("permanent")) return fail("invalid-months");
   const maxRedemptions = parseInteger(get("maxRedemptions") || "1", 1, 100000);
   if (maxRedemptions === null) return fail("invalid-uses");
   const expiresAt = parseEndDate(get("expiresAt"), now);

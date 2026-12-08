@@ -53,6 +53,15 @@ describe("billing input", () => {
     expect(parseRedeemForm(form({ months: "1", maxRedemptions: "0" }), now)).toEqual({ ok: false, error: "invalid-uses" });
   });
 
+  it("reads a lifetime redeem code: months is null and the months field is ignored", () => {
+    expect(parseRedeemForm(form({ code: "forever", permanent: "on", months: "" }), now)).toEqual({
+      ok: true,
+      value: { code: "FOREVER", quantity: 1, months: null, maxRedemptions: 1, expiresAt: null, note: null },
+    });
+    expect(parseRedeemForm(form({ permanent: "on", months: "999" }), now)).toMatchObject({ ok: true, value: { months: null } });
+    expect(parseRedeemForm(form({ months: "" }), now)).toEqual({ ok: false, error: "invalid-months" });
+  });
+
   it("reads coupons as a percentage or an amount off, for a duration", () => {
     expect(parseCouponForm(form({ code: "welcome20", kind: "percent", percent: "20", duration: "once" }), "USD", now)).toEqual({
       ok: true,

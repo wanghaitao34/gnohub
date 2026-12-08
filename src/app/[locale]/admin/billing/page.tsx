@@ -105,9 +105,13 @@ async function Content({ params }: PageProps<"/[locale]/admin/billing">) {
             <Field label={t("billing.quantity")} hint={t("billing.quantityHint")}>
               <input name="quantity" inputMode="numeric" defaultValue="1" className={fieldClass} />
             </Field>
-            <Field label={t("billing.months")}>
-              <input name="months" inputMode="numeric" defaultValue="1" required className={fieldClass} />
+            <Field label={t("billing.months")} hint={t("billing.monthsHint")}>
+              <input name="months" inputMode="numeric" defaultValue="1" className={fieldClass} />
             </Field>
+            <label className="flex items-center gap-2 self-center text-sm font-medium">
+              <input name="permanent" type="checkbox" className="size-4" />
+              {t("billing.permanent")}
+            </label>
             <Field label={t("billing.maxRedemptions")} hint={t("billing.maxRedemptionsHint")}>
               <input name="maxRedemptions" inputMode="numeric" defaultValue="1" className={fieldClass} />
             </Field>
@@ -139,7 +143,7 @@ async function Content({ params }: PageProps<"/[locale]/admin/billing">) {
                 {codes.map((c) => (
                   <tr key={c.id} className={c.active ? undefined : "opacity-50"}>
                     <td className="font-mono font-medium select-all">{c.code}</td>
-                    <td>{c.months}</td>
+                    <td>{c.months ?? t("billing.forever")}</td>
                     <td className="tabular-nums">
                       {c.redemptionCount} / {c.maxRedemptions}
                     </td>
