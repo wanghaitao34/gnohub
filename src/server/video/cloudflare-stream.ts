@@ -18,7 +18,7 @@ function requireEnv(name: string) {
 }
 
 export const cloudflareStream: VideoProvider = {
-  async createPlayback(providerAssetId, { expiresInSeconds }) {
+  async createPlayback(providerAssetId, { expiresInSeconds, captionLanguage }) {
     const expiresAt = new Date(Date.now() + expiresInSeconds * 1000);
     const token = signStreamToken({
       videoId: providerAssetId,
@@ -27,6 +27,9 @@ export const cloudflareStream: VideoProvider = {
       expiresAt,
     });
     const code = requireEnv("CLOUDFLARE_STREAM_CUSTOMER_CODE");
-    return { hlsUrl: `https://customer-${code}.cloudflarestream.com/${token}/manifest/video.m3u8`, expiresAt };
+    const url = new URL(`https://customer-${code}.cloudflarestream.com/${token}/iframe`);
+    // Turns the caption track on at start; ignored when the video has no track in that language.
+    if (captionLanguage) url.searchParams.set("defaultTextTrack", captionLanguage);
+    return { embedUrl: url.toString(), expiresAt };
   },
 };

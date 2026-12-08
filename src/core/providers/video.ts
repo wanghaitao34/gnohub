@@ -4,17 +4,21 @@
  */
 export interface VideoProvider {
   /**
-   * A short-lived HLS stream URL for one video. Call only
+   * A short-lived URL of the provider's embeddable player for one video. Call only
    * after the server has checked that the user may watch the lesson.
    */
   createPlayback(
     providerAssetId: string,
-    options: { expiresInSeconds: number },
+    options: {
+      expiresInSeconds: number;
+      /** BCP 47 code of the caption track to show by default, e.g. the course language. */
+      captionLanguage?: string;
+    },
   ): Promise<VideoPlayback>;
 }
 
 export interface VideoPlayback {
-  /** HLS manifest (with caption tracks) for our own player. Contains the credential: do not cache or log it. */
-  hlsUrl: string;
+  /** Player page to load in an <iframe>. Contains the credential: do not cache or log it. */
+  embedUrl: string;
   expiresAt: Date;
 }
