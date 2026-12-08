@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { hasAccess } from "@/core/commerce/commerce";
+import { getMembership, type Membership } from "@/core/billing/billing";
 import { hasAllAccess, parseEmailList } from "@/core/learning/all-access";
 import type { AuthUser } from "@/core/providers/auth";
 import { db } from "@/db/client";
@@ -14,11 +14,15 @@ export function isAllAccessUser(user: AuthUser | null): boolean {
   return !!user && (hasAllAccess(user.email, allAccessEmails) || isAdminUser(user));
 }
 
-/** Whether the user may watch every lesson of the course: on the all-access list or enrolled. */
-export async function userHasCourse(user: AuthUser | null, courseId: string): Promise<boolean> {
-  if (!user) return false;
-  return isAllAccessUser(user) || hasAccess(db, user.id, courseId);
-}
+/** The current visitor's membership, read once per request. Null for visitors and non-members. */
+export const viewerMembership = cache(async (): Promise<Membership | null> => {
+  const user = await getCurrentUser();
+  return user ? getMembership(db, user.id) : null;
+});
 
-/** Whether the current visitor has the course. Read once per request. */
-export const viewerHasCourse = cache(async (courseId: string) => userHasCourse(await getCurrentUser(), courseId));
+/** Whether the current visitor may watch every course: a member or on the all-access list. */
+export const viewerHasAllCourses = cache(async (): Promise<boolean> => {
+  const user = await getCurrentUser();
+  if (!user) return false;
+  return isAllAccessUser(user) || !!(await viewerMembership());
+});

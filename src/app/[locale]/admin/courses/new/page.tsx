@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { ActionForm, Field, fieldClass } from "@/components/admin/action-form";
+import { ActionForm, Field } from "@/components/admin/action-form";
+import { fieldClass } from "@/components/admin/styles";
 import { AdminLoading, AdminShell } from "@/components/admin/admin-shell";
 import { getRegionConfig } from "@/config/region";
 import * as s from "@/db/schema";

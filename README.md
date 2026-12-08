@@ -53,13 +53,18 @@ Vercel runs `npm run vercel-build` (migrate, then build). Set these in the proje
 `REGION`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
 `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (the last three are server only).
 
-Stripe for gnohub.com: add a webhook endpoint `https://<site>/api/webhooks/stripe` for the events
-`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
-`checkout.session.expired` and `charge.refunded`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-Access to a course is granted only by that verified webhook, never by the return from checkout.
+Membership (one subscription unlocks every course) runs on Stripe Billing for gnohub.com:
+- Webhook endpoint `https://<site>/api/webhooks/stripe` for the events `customer.subscription.created`,
+  `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused` and
+  `customer.subscription.resumed`; its signing secret goes in `STRIPE_WEBHOOK_SECRET`. Membership is granted
+  only by that verified webhook, never by the return from checkout.
+- Customer portal (Settings → Billing → Customer portal): save it once, allowing cancellation, plan
+  switching and payment method updates. The account page's "manage" button opens it.
+- Prices, coupons (Stripe promotion codes) and redeem codes are managed in the back office at `/admin/billing`.
+  A changed price applies to new subscriptions; existing subscribers keep theirs.
 
 Test accounts: `ALL_ACCESS_EMAILS` (optional, comma separated) lists email addresses that can watch every
-course, including ones added later, without buying. Checked on the server at sign-in time; redeploy after changing it.
+course, including ones added later, without subscribing. Checked on the server at sign-in time; redeploy after changing it.
 
 Supabase Auth settings for gnohub.com:
 - Sign-in is by one-time email code. In Authentication → Email Templates, make the **Magic Link** and

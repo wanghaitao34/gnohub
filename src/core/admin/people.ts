@@ -1,14 +1,17 @@
-import { desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import type { Currency } from "@/config/regions/types";
-import { escapeLike, pickTranslation } from "@/core/catalog/translation";
+import { accessStatuses } from "@/core/billing/billing";
+import { escapeLike } from "@/core/catalog/translation";
 import * as s from "@/db/schema";
 
-/** Read-only back-office lists of accounts and orders. Callers must have checked admin rights. */
+/** Read-only back-office lists of accounts and subscriptions. Callers must have checked admin rights. */
 
 type Db = PostgresJsDatabase<typeof s>;
 
 export const PAGE_SIZE = 100;
+
+const accessList = sql.raw(accessStatuses.map((v) => `'${v}'`).join(", "));
 
 export async function listUsers(db: Db, search?: string) {
   const term = search?.trim();
@@ -21,8 +24,13 @@ export async function listUsers(db: Db, search?: string) {
       displayName: s.users.displayName,
       market: s.users.market,
       createdAt: s.users.createdAt,
-      courses: sql<number>`(select count(*)::int from enrollments e where e.user_id = users.id and e.revoked_at is null)`,
-      paidOrders: sql<number>`(select count(*)::int from orders o where o.user_id = users.id and o.status = 'paid')`,
+      // Until when the person can watch every course, from a subscription or a redeem code. Null: not a member.
+      memberUntil: sql<Date | null>`(select max(t.ends) from (
+          select sub.current_period_end as ends from subscriptions sub
+            where sub.user_id = users.id and sub.status in (${accessList}) and sub.current_period_end > now()
+          union all
+          select p.ends_at from access_passes p where p.user_id = users.id and p.ends_at > now()
+        ) t)`.mapWith(s.subscriptions.currentPeriodEnd),
     })
     .from(s.users)
     .where(pattern ? or(ilike(s.users.email, pattern), ilike(s.users.displayName, pattern), ilike(s.users.phone, pattern)) : undefined)
@@ -30,55 +38,26 @@ export async function listUsers(db: Db, search?: string) {
     .limit(PAGE_SIZE);
 }
 
-export type OrderStatus = (typeof s.orderStatus.enumValues)[number];
-
-export async function listOrders(
-  db: Db,
-  { status, locale, fallbacks }: { status?: OrderStatus; locale: string; fallbacks: readonly string[] },
-) {
+/** Subscriptions, newest first, with the subscriber and the plan price they signed up at. */
+export async function listSubscriptions(db: Db) {
   const rows = await db
     .select({
-      id: s.orders.id,
-      createdAt: s.orders.createdAt,
-      paidAt: s.orders.paidAt,
-      status: s.orders.status,
-      amountMinor: s.orders.amountMinor,
-      currency: s.orders.currency,
-      market: s.orders.market,
-      provider: s.orders.provider,
-      providerPaymentId: s.orders.providerPaymentId,
-      productId: s.orders.productId,
+      id: s.subscriptions.id,
+      createdAt: s.subscriptions.createdAt,
+      status: s.subscriptions.status,
+      currentPeriodEnd: s.subscriptions.currentPeriodEnd,
+      cancelAtPeriodEnd: s.subscriptions.cancelAtPeriodEnd,
+      providerSubscriptionId: s.subscriptions.providerSubscriptionId,
+      interval: s.prices.interval,
+      amountMinor: s.prices.amountMinor,
+      currency: s.prices.currency,
       email: s.users.email,
       phone: s.users.phone,
     })
-    .from(s.orders)
-    .leftJoin(s.users, eq(s.users.id, s.orders.userId))
-    .where(status ? eq(s.orders.status, status) : undefined)
-    .orderBy(desc(s.orders.createdAt))
+    .from(s.subscriptions)
+    .innerJoin(s.prices, eq(s.prices.id, s.subscriptions.priceId))
+    .leftJoin(s.users, eq(s.users.id, s.subscriptions.userId))
+    .orderBy(desc(s.subscriptions.createdAt))
     .limit(PAGE_SIZE);
-  if (!rows.length) return [];
-
-  // What was bought: the titles of the courses in each product.
-  const productIds = [...new Set(rows.map((r) => r.productId))];
-  const items = await db
-    .select({ productId: s.productItems.productId, courseId: s.productItems.courseId, slug: s.courses.slug })
-    .from(s.productItems)
-    .innerJoin(s.courses, eq(s.courses.id, s.productItems.courseId))
-    .where(inArray(s.productItems.productId, productIds));
-  const courseIds = [...new Set(items.map((i) => i.courseId))];
-  const translations = courseIds.length
-    ? await db
-        .select({ courseId: s.courseTranslations.courseId, locale: s.courseTranslations.locale, title: s.courseTranslations.title })
-        .from(s.courseTranslations)
-        .where(inArray(s.courseTranslations.courseId, courseIds))
-    : [];
-  const titleOf = (courseId: string, slug: string) =>
-    pickTranslation(translations.filter((t) => t.courseId === courseId), locale, fallbacks)?.title ?? slug;
-
-  return rows.map(({ productId, ...r }) => ({
-    ...r,
-    currency: r.currency as Currency,
-    buyer: r.email ?? r.phone,
-    courses: items.filter((i) => i.productId === productId).map((i) => titleOf(i.courseId, i.slug)),
-  }));
+  return rows.map((r) => ({ ...r, currency: r.currency as Currency, subscriber: r.email ?? r.phone }));
 }

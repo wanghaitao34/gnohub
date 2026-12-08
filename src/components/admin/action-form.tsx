@@ -4,9 +4,6 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, startTransition } from "react";
 import type { AdminFormState } from "@/server/admin-actions";
 
-export const fieldClass =
-  "border-line focus:border-accent w-full rounded-lg border bg-transparent px-3 py-2 text-sm outline-none";
-
 /**
  * A back-office form with a status line. Typed values survive a failed save
  * (React would otherwise reset the form after the action); `reset` clears the

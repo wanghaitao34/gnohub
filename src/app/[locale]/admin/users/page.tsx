@@ -1,12 +1,14 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { fieldClass } from "@/components/admin/action-form";
+import { fieldClass } from "@/components/admin/styles";
 import { AdminLoading, AdminShell, tableClass } from "@/components/admin/admin-shell";
 import { LocalTime } from "@/components/admin/local-time";
 import { buttonClasses } from "@/components/ui/button";
 import { listUsers, PAGE_SIZE } from "@/core/admin/people";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/server/admin";
+
+const none = "\u2014";
 
 export default function AdminUsersPage(props: PageProps<"/[locale]/admin/users">) {
   return (
@@ -45,8 +47,7 @@ async function Content({ params, searchParams }: PageProps<"/[locale]/admin/user
                 <th>{t("users.columns.email")}</th>
                 <th>{t("users.columns.name")}</th>
                 <th>{t("users.columns.market")}</th>
-                <th>{t("users.columns.courses")}</th>
-                <th>{t("users.columns.paidOrders")}</th>
+                <th>{t("users.columns.member")}</th>
                 <th>{t("users.columns.joined")}</th>
               </tr>
             </thead>
@@ -56,8 +57,15 @@ async function Content({ params, searchParams }: PageProps<"/[locale]/admin/user
                   <td className="font-medium">{u.email ?? u.phone}</td>
                   <td>{u.displayName}</td>
                   <td>{u.market}</td>
-                  <td>{u.courses}</td>
-                  <td>{u.paidOrders}</td>
+                  <td className="whitespace-nowrap">
+                    {u.memberUntil ? (
+                      <>
+                        {t("users.memberUntil")} <LocalTime value={u.memberUntil} dateOnly />
+                      </>
+                    ) : (
+                      <span className="text-mute">{none}</span>
+                    )}
+                  </td>
                   <td className="text-mute whitespace-nowrap">
                     <LocalTime value={u.createdAt} />
                   </td>

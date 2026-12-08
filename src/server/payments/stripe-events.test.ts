@@ -1,54 +1,74 @@
 import type Stripe from "stripe";
-import { describe, expect, it, vi } from "vitest";
-import { toPaymentEvent } from "./stripe-events";
+import { describe, expect, it } from "vitest";
+import { toCoupon, toSubscriptionEvent } from "./stripe-events";
 
-const event = (type: string, object: object) => ({ id: "evt_1", type, data: { object } }) as unknown as Stripe.Event;
-const session = (over: object = {}) => ({
-  metadata: { orderId: "order-1" },
-  amount_total: 4900,
-  currency: "usd",
-  payment_status: "paid",
-  ...over,
-});
-const noLookup = () => Promise.reject(new Error("unexpected lookup"));
+const subscription = (over: Partial<Stripe.Subscription> = {}) =>
+  ({
+    id: "sub_1",
+    object: "subscription",
+    customer: "cus_1",
+    status: "active",
+    cancel_at_period_end: false,
+    cancel_at: null,
+    metadata: { userId: "u1", priceId: "p1" },
+    items: { data: [{ current_period_end: 1_800_000_000 }, { current_period_end: 1_790_000_000 }] },
+    ...over,
+  }) as unknown as Stripe.Subscription;
 
-describe("Stripe events to payment events", () => {
-  it("maps a paid checkout to payment.succeeded with upper-case currency", async () => {
-    expect(await toPaymentEvent(event("checkout.session.completed", session()), noLookup)).toEqual({
+const event = (type: string, object: unknown, created = 1_780_000_000) =>
+  ({ id: "evt_1", object: "event", type, created, data: { object } }) as unknown as Stripe.Event;
+
+describe("toSubscriptionEvent", () => {
+  it("reads the whole subscription from customer.subscription.* events", () => {
+    expect(toSubscriptionEvent(event("customer.subscription.updated", subscription()))).toEqual({
       providerEventId: "evt_1",
-      type: "payment.succeeded",
-      orderId: "order-1",
-      amountMinor: 4900,
-      currency: "USD",
+      subscription: {
+        providerSubscriptionId: "sub_1",
+        providerCustomerId: "cus_1",
+        userId: "u1",
+        priceId: "p1",
+        status: "active",
+        currentPeriodEnd: new Date(1_800_000_000 * 1000),
+        cancelAtPeriodEnd: false,
+        observedAt: new Date(1_780_000_000 * 1000),
+      },
     });
   });
 
-  it("waits for asynchronous payment methods to settle", async () => {
-    expect(await toPaymentEvent(event("checkout.session.completed", session({ payment_status: "unpaid" })), noLookup)).toBeNull();
-    const settled = await toPaymentEvent(event("checkout.session.async_payment_succeeded", session()), noLookup);
-    expect(settled?.type).toBe("payment.succeeded");
+  it("treats a scheduled cancellation as not renewing", () => {
+    const e = toSubscriptionEvent(event("customer.subscription.updated", subscription({ cancel_at: 1_800_000_000 })));
+    expect(e?.subscription.cancelAtPeriodEnd).toBe(true);
   });
 
-  it("maps failed and expired checkouts to payment.failed", async () => {
-    for (const type of ["checkout.session.async_payment_failed", "checkout.session.expired"]) {
-      const e = await toPaymentEvent(event(type, session({ payment_status: "unpaid" })), noLookup);
-      expect(e?.type).toBe("payment.failed");
-    }
+  it("ignores events that are not about subscriptions", () => {
+    expect(toSubscriptionEvent(event("checkout.session.completed", { object: "checkout.session" }))).toBeNull();
+    expect(toSubscriptionEvent(event("invoice.paid", { object: "invoice" }))).toBeNull();
   });
+});
 
-  it("maps a full refund using the order id on the payment intent", async () => {
-    const lookup = vi.fn(async () => ({ metadata: { orderId: "order-1" } }));
-    const charge = { refunded: true, payment_intent: "pi_1", amount: 4900, currency: "usd" };
-    expect(await toPaymentEvent(event("charge.refunded", charge), lookup)).toMatchObject({
-      type: "payment.refunded",
-      orderId: "order-1",
+describe("toCoupon", () => {
+  it("combines the promotion code and its coupon", () => {
+    const promo = {
+      id: "promo_1",
+      code: "WELCOME20",
+      active: true,
+      times_redeemed: 3,
+      max_redemptions: 100,
+      expires_at: null,
+      promotion: { type: "coupon", coupon: { valid: true, percent_off: 20, amount_off: null, currency: null, duration: "repeating", duration_in_months: 3 } },
+    } as unknown as Stripe.PromotionCode;
+    expect(toCoupon(promo)).toEqual({
+      id: "promo_1",
+      code: "WELCOME20",
+      active: true,
+      percentOff: 20,
+      amountOffMinor: null,
+      currency: null,
+      duration: "repeating",
+      durationInMonths: 3,
+      timesRedeemed: 3,
+      maxRedemptions: 100,
+      expiresAt: null,
     });
-    expect(lookup).toHaveBeenCalledWith("pi_1");
-  });
-
-  it("ignores partial refunds, unrelated events and sessions without an order", async () => {
-    expect(await toPaymentEvent(event("charge.refunded", { refunded: false, payment_intent: "pi_1" }), noLookup)).toBeNull();
-    expect(await toPaymentEvent(event("customer.created", {}), noLookup)).toBeNull();
-    expect(await toPaymentEvent(event("checkout.session.completed", session({ metadata: {} })), noLookup)).toBeNull();
   });
 });

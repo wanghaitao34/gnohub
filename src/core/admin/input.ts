@@ -93,19 +93,15 @@ export type CourseInput = {
   featured: boolean;
   /** Per interface locale; null removes that locale's text so the site falls back. */
   texts: Partial<Record<Locale, CourseTextInput | null>>;
-  /** Per market: null takes the course off sale there. */
-  prices: { market: string; currency: Currency; amountMinor: number | null; compareAtMinor: number | null }[];
 };
 
 export type CourseInputError =
   | "invalid-slug"
   | "invalid-field"
   | "missing-title"
-  | "missing-instructor"
-  | "invalid-price"
-  | "compare-at-too-low";
+  | "missing-instructor";
 
-/** Raw form values, keyed like the inputs: `title.zh-CN`, `price.INTL`, `compareAt.INTL`… */
+/** Raw form values, keyed like the inputs: `title.zh-CN`, `subtitle.en`… */
 export type FormValues = (name: string) => string;
 
 /**
@@ -114,7 +110,7 @@ export type FormValues = (name: string) => string;
  */
 export function validateCourseForm(
   get: FormValues,
-  region: { locales: readonly Locale[]; defaultLocale: Locale; markets: readonly { id: string; currency: Currency }[] },
+  region: { locales: readonly Locale[]; defaultLocale: Locale },
 ): Result<CourseInput, CourseInputError> {
   const slug = parseSlug(get("slug"));
   if (!slug) return fail("invalid-slug");
@@ -143,19 +139,8 @@ export function validateCourseForm(
     else texts[locale] = text;
   }
 
-  const prices: CourseInput["prices"] = [];
-  for (const market of region.markets) {
-    const amount = parseMoney(get(`price.${market.id}`), market.currency);
-    const compareAt = parseMoney(get(`compareAt.${market.id}`), market.currency);
-    if (!amount.ok || !compareAt.ok) return fail("invalid-price");
-    if (amount.value === null && compareAt.value !== null) return fail("invalid-price");
-    if (amount.value !== null && compareAt.value !== null && compareAt.value <= amount.value) {
-      return fail("compare-at-too-low");
-    }
-    prices.push({ market: market.id, currency: market.currency, amountMinor: amount.value, compareAtMinor: compareAt.value });
-  }
 
-  return ok({ slug, status, category, level, courseLanguage, instructorName, featured: get("featured") === "on", texts, prices });
+  return ok({ slug, status, category, level, courseLanguage, instructorName, featured: get("featured") === "on", texts });
 }
 
 /** Titles of a chapter or lesson per locale; the default locale's is required, others may be empty. */

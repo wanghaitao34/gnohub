@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { ActionForm, Field, fieldClass } from "@/components/admin/action-form";
+import { ActionForm, Field } from "@/components/admin/action-form";
+import { fieldClass } from "@/components/admin/styles";
 import { AdminLoading, AdminShell, StatusBadge } from "@/components/admin/admin-shell";
 import { getRegionConfig } from "@/config/region";
 import { type AdminChapter, type AdminLesson, getCourse } from "@/core/admin/catalog";
-import { formatDuration, formatMoneyInput } from "@/core/admin/input";
+import { formatDuration } from "@/core/admin/input";
 import * as s from "@/db/schema";
 import { db } from "@/db/client";
 import { Link } from "@/i18n/navigation";
@@ -32,7 +33,7 @@ async function Content({ params }: PageProps<"/[locale]/admin/courses/[id]">) {
   await requireAdmin();
   const data = isUuid(id) ? await getCourse(db, id) : null;
   if (!data) notFound();
-  const { course, texts, prices, chapters } = data;
+  const { course, texts, chapters } = data;
   const [t, tc, tl, tn] = await Promise.all([
     getTranslations("Admin"),
     getTranslations("Category"),
@@ -137,34 +138,6 @@ async function Content({ params }: PageProps<"/[locale]/admin/courses/[id]">) {
             );
           })}
 
-          <fieldset>
-            <legend className="mb-1 font-semibold">{t("course.prices")}</legend>
-            <p className="text-mute mb-3 text-xs">{t("course.pricesHint")}</p>
-            <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
-              {region.markets.map((m) => {
-                const price = prices[m.id];
-                return (
-                  <div key={m.id} className="grid grid-cols-[4.5rem_1fr_1fr] items-end gap-2">
-                    <span className="pb-2 text-sm font-medium">
-                      {m.id} <span className="text-mute text-xs">{m.currency}</span>
-                    </span>
-                    <Field label={t("course.amount")}>
-                      <input name={`price.${m.id}`} inputMode="decimal" defaultValue={price ? formatMoneyInput(price.amountMinor, m.currency) : ""} className={fieldClass} />
-                    </Field>
-                    <Field label={t("course.compareAt")}>
-                      <input
-                        name={`compareAt.${m.id}`}
-                        inputMode="decimal"
-                        placeholder={t("form.optional")}
-                        defaultValue={price ? formatMoneyInput(price.compareAtMinor, m.currency) : ""}
-                        className={fieldClass}
-                      />
-                    </Field>
-                  </div>
-                );
-              })}
-            </div>
-          </fieldset>
         </ActionForm>
       </section>
 

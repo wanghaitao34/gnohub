@@ -3,7 +3,6 @@ import type { CourseSummary } from "@/core/catalog/types";
 import { Link } from "@/i18n/navigation";
 import { CourseCover } from "./course-cover";
 import { useDuration } from "./duration";
-import { PriceTag } from "./price-tag";
 
 export function CourseCard({ course }: { course: CourseSummary }) {
   const t = useTranslations("Common");
@@ -22,9 +21,6 @@ export function CourseCard({ course }: { course: CourseSummary }) {
           <span>{t("lessons", { count: course.lessonCount })}</span>
           <span>{duration(course.durationSeconds)}</span>
         </p>
-        <div className="mt-auto pt-2">
-          <PriceTag price={course.price} />
-        </div>
       </div>
     </Link>
   );

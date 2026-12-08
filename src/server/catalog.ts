@@ -8,19 +8,17 @@ import { db } from "@/db/client";
 const region = getRegionConfig();
 const fallbacks = [region.defaultLocale, "en"];
 
-/** Market used for prices until users can choose one (account preferences, phase 2). */
-export const currentMarket = region.defaultMarket;
-
-export async function listCourses(q: Omit<CatalogQuery, "market">) {
+/** Every published course is listed: one membership unlocks them all. */
+export async function listCourses(q: CatalogQuery) {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog");
-  return queries.listCourses(db, { ...q, market: currentMarket }, fallbacks);
+  return queries.listCourses(db, q, fallbacks);
 }
 
 export async function getCourse(slug: string, locale: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog", `course:${slug}`);
-  return queries.getCourseBySlug(db, slug, { locale, market: currentMarket }, fallbacks);
+  return queries.getCourseBySlug(db, slug, { locale }, fallbacks);
 }

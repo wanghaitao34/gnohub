@@ -1,25 +1,11 @@
 import { and, asc, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import type { Currency } from "@/config/regions/types";
 import * as s from "@/db/schema";
 import { escapeLike, pickTranslation } from "./translation";
 import type { CatalogQuery, ChapterOutline, CourseDetail, CourseSummary } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = PostgresJsDatabase<any>;
-
-/** Courses are listed in a market only when a single-course product has an active price there. */
-function priceJoin(market: string) {
-  return and(
-    eq(s.productItems.courseId, s.courses.id),
-    eq(s.products.id, s.productItems.productId),
-    eq(s.products.type, "course"),
-    eq(s.products.active, true),
-    eq(s.prices.productId, s.products.id),
-    eq(s.prices.market, market),
-    eq(s.prices.active, true),
-  );
-}
 
 const lessonStats = (db: Db) =>
   db
@@ -54,14 +40,8 @@ async function loadSummaries(
       featured: s.courses.featured,
       lessonCount: sql<number>`coalesce(${stats.lessonCount}, 0)`,
       durationSeconds: sql<number>`coalesce(${stats.durationSeconds}, 0)`,
-      amountMinor: s.prices.amountMinor,
-      compareAtMinor: s.prices.compareAtMinor,
-      currency: s.prices.currency,
     })
     .from(s.courses)
-    .innerJoin(s.productItems, eq(s.productItems.courseId, s.courses.id))
-    .innerJoin(s.products, eq(s.products.id, s.productItems.productId))
-    .innerJoin(s.prices, priceJoin(q.market))
     .leftJoin(stats, eq(stats.courseId, s.courses.id))
     .where(
       and(
@@ -112,11 +92,6 @@ async function loadSummaries(
       subtitle: t?.subtitle ?? "",
       lessonCount: Number(r.lessonCount),
       durationSeconds: Number(r.durationSeconds),
-      price: {
-        amountMinor: r.amountMinor,
-        compareAtMinor: r.compareAtMinor,
-        currency: r.currency as Currency,
-      },
     };
   });
 }
@@ -128,7 +103,7 @@ export function listCourses(db: Db, q: CatalogQuery, fallbacks: readonly string[
 export async function getCourseBySlug(
   db: Db,
   slug: string,
-  q: Pick<CatalogQuery, "locale" | "market">,
+  q: Pick<CatalogQuery, "locale">,
   fallbacks: readonly string[] = [],
 ): Promise<CourseDetail | null> {
   const [summary] = await loadSummaries(db, { ...q, limit: 1 }, fallbacks, eq(s.courses.slug, slug));

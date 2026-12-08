@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CourseGrid } from "@/components/course/course-card";
 import { CourseCover } from "@/components/course/course-cover";
 import { PreviewBadge } from "@/components/course/preview-badge";
-import { PurchaseBox, PurchaseBoxFallback } from "@/components/course/purchase-box";
+import { AccessBox, AccessBoxFallback } from "@/components/course/access-box";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCourse, listCourses } from "@/server/catalog";
@@ -40,13 +40,13 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
   };
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const language = new Intl.DisplayNames([locale], { type: "language" }).of(course.courseLanguage) ?? course.courseLanguage;
-  const isFree = course.price.amountMinor === 0;
   const firstLessonId = course.chapters[0]?.lessons[0]?.id ?? null;
+  const previewLessonId = course.chapters.flatMap((ch) => ch.lessons).find((l) => l.isPreview)?.id ?? null;
   const others = related.filter((c) => c.id !== course.id).slice(0, 3);
 
   const purchase = (layout: "panel" | "bar") => (
-    <Suspense fallback={<PurchaseBoxFallback price={course.price} layout={layout} />}>
-      <PurchaseBox courseId={course.id} slug={course.slug} firstLessonId={firstLessonId} layout={layout} />
+    <Suspense fallback={<AccessBoxFallback layout={layout} />}>
+      <AccessBox slug={course.slug} firstLessonId={firstLessonId} previewLessonId={previewLessonId} layout={layout} />
     </Suspense>
   );
 
@@ -90,7 +90,7 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                   <p className="mb-2 text-sm font-semibold">{t("includes")}</p>
                   <ul className="text-mute grid gap-1 text-sm">
                     <li>{t("includeVideos", { count: course.lessonCount, duration: minutes(course.durationSeconds) })}</li>
-                    <li>{t("includeLifetime")}</li>
+                    <li>{t("includeMembership")}</li>
                     <li>{t("includeDevices")}</li>
                     <li>{t("includeProgress")}</li>
                   </ul>
@@ -129,9 +129,8 @@ export default async function CoursePage({ params }: PageProps<"/[locale]/course
                           className="hover:bg-soft flex min-h-12 items-center gap-3 px-5 py-2 dark:hover:bg-white/5"
                         >
                           <span className="flex-1">{l.title}</span>
-                          {l.isPreview && !isFree ? (
+                          {l.isPreview ? (
                             <PreviewBadge
-                              courseId={course.id}
                               label={t("preview")}
                               className="bg-accent/10 text-accent rounded-md px-2 py-0.5 text-xs font-semibold"
                             />

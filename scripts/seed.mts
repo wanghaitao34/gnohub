@@ -2,7 +2,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema.ts";
-import { marketRates, seedCourses } from "./seed-data.mts";
+import { seedCourses } from "./seed-data.mts";
 
 if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed in production");
 const url = process.env.DATABASE_URL;
@@ -12,13 +12,13 @@ const toSeconds = (mmss: string) => {
   const [m, sec] = mmss.split(":").map(Number);
   return m * 60 + sec;
 };
-const convert = (usdMinor: number, rate: number) => Math.round((usdMinor * rate) / 100) * 100;
 
 const client = postgres(url, { max: 1, prepare: false });
 const db = drizzle(client);
 
 await db.transaction(async (tx) => {
-  // Development data only: test orders reference prices and products.
+  // Development data only: subscriptions and test orders reference prices and products.
+  await tx.delete(s.subscriptions);
   await tx.delete(s.payments);
   await tx.delete(s.orders);
   await tx.delete(s.prices);
@@ -71,19 +71,14 @@ await db.transaction(async (tx) => {
         ]);
       }
     }
-
-    const [product] = await tx.insert(s.products).values({ type: "course" }).returning({ id: s.products.id });
-    await tx.insert(s.productItems).values({ productId: product.id, courseId: course.id });
-    await tx.insert(s.prices).values(
-      marketRates.map((m) => ({
-        productId: product.id,
-        market: m.market,
-        currency: m.currency,
-        amountMinor: convert(c.usd, m.rate),
-        compareAtMinor: c.usdCompareAt ? convert(c.usdCompareAt, m.rate) : null,
-      })),
-    );
   }
+
+  // The membership plan at its default prices, as migration 0007 creates it.
+  const [plan] = await tx.insert(s.products).values({ type: "subscription" }).returning({ id: s.products.id });
+  await tx.insert(s.prices).values([
+    { productId: plan.id, market: "INTL", currency: "USD", amountMinor: 1990, interval: "month" },
+    { productId: plan.id, market: "INTL", currency: "USD", amountMinor: 9900, interval: "year" },
+  ]);
 });
 
 await client.end();

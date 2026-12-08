@@ -1,12 +1,12 @@
 import { and, asc, count, desc, eq, gt, inArray, lt, max, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import type { Currency, Locale } from "@/config/regions/types";
+import type { Locale } from "@/config/regions/types";
 import { pickTranslation } from "@/core/catalog/translation";
 import * as s from "@/db/schema";
 import type { CourseInput } from "./input";
 
 /**
- * Back-office reads and writes for course content and prices. Callers must have
+ * Back-office reads and writes for course content. Callers must have
  * checked that the current user is an admin. Drafts are included everywhere.
  */
 
@@ -19,11 +19,10 @@ export type AdminCourseRow = {
   status: "draft" | "published";
   title: string;
   lessonCount: number;
-  price: { amountMinor: number; currency: Currency } | null;
   updatedAt: Date;
 };
 
-export async function listCourses(db: Db, locale: string, market: string, fallbacks: readonly string[]): Promise<AdminCourseRow[]> {
+export async function listCourses(db: Db, locale: string, fallbacks: readonly string[]): Promise<AdminCourseRow[]> {
   const rows = await db
     .select({
       id: s.courses.id,
@@ -36,24 +35,12 @@ export async function listCourses(db: Db, locale: string, market: string, fallba
     .orderBy(desc(s.courses.updatedAt));
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
-  const [translations, prices] = await Promise.all([
-    db.select().from(s.courseTranslations).where(inArray(s.courseTranslations.courseId, ids)),
-    db
-      .select({ courseId: s.productItems.courseId, amountMinor: s.prices.amountMinor, currency: s.prices.currency })
-      .from(s.productItems)
-      .innerJoin(s.products, and(eq(s.products.id, s.productItems.productId), eq(s.products.type, "course")))
-      .innerJoin(s.prices, and(eq(s.prices.productId, s.products.id), eq(s.prices.market, market), eq(s.prices.active, true)))
-      .where(inArray(s.productItems.courseId, ids)),
-  ]);
-  return rows.map((r) => {
-    const price = prices.find((p) => p.courseId === r.id);
-    return {
-      ...r,
-      lessonCount: Number(r.lessonCount),
-      title: pickTranslation(translations.filter((t) => t.courseId === r.id), locale, fallbacks)?.title ?? r.slug,
-      price: price ? { amountMinor: price.amountMinor, currency: price.currency as Currency } : null,
-    };
-  });
+  const translations = await db.select().from(s.courseTranslations).where(inArray(s.courseTranslations.courseId, ids));
+  return rows.map((r) => ({
+    ...r,
+    lessonCount: Number(r.lessonCount),
+    title: pickTranslation(translations.filter((t) => t.courseId === r.id), locale, fallbacks)?.title ?? r.slug,
+  }));
 }
 
 export type AdminLesson = {
@@ -69,9 +56,8 @@ export type AdminChapter = { id: string; position: number; titles: Record<string
 export async function getCourse(db: Db, courseId: string) {
   const course = await db.query.courses.findFirst({ where: eq(s.courses.id, courseId) });
   if (!course) return null;
-  const [translations, product, chapterRows, lessonRows] = await Promise.all([
+  const [translations, chapterRows, lessonRows] = await Promise.all([
     db.select().from(s.courseTranslations).where(eq(s.courseTranslations.courseId, courseId)),
-    courseProductId(db, courseId),
     db.select().from(s.chapters).where(eq(s.chapters.courseId, courseId)).orderBy(asc(s.chapters.position)),
     db
       .select({ lesson: s.lessons, videoId: s.videoAssets.providerAssetId })
@@ -83,10 +69,9 @@ export async function getCourse(db: Db, courseId: string) {
   ]);
   const chapterIds = chapterRows.map((c) => c.id);
   const lessonIds = lessonRows.map((r) => r.lesson.id);
-  const [chapterTr, lessonTr, prices] = await Promise.all([
+  const [chapterTr, lessonTr] = await Promise.all([
     chapterIds.length ? db.select().from(s.chapterTranslations).where(inArray(s.chapterTranslations.chapterId, chapterIds)) : [],
     lessonIds.length ? db.select().from(s.lessonTranslations).where(inArray(s.lessonTranslations.lessonId, lessonIds)) : [],
-    product ? db.select().from(s.prices).where(and(eq(s.prices.productId, product), eq(s.prices.active, true))) : [],
   ]);
   const titlesOf = (rows: { locale: string; title: string }[]) => Object.fromEntries(rows.map((r) => [r.locale, r.title]));
 
@@ -109,20 +94,8 @@ export async function getCourse(db: Db, courseId: string) {
   return {
     course,
     texts: Object.fromEntries(translations.map((t) => [t.locale, t])),
-    prices: Object.fromEntries(prices.map((p) => [p.market, p])),
     chapters,
   };
-}
-
-/** The course's own single-course product (every course has one, created with the course). */
-async function courseProductId(db: Db | Tx, courseId: string): Promise<string | null> {
-  const [row] = await db
-    .select({ id: s.products.id })
-    .from(s.productItems)
-    .innerJoin(s.products, eq(s.products.id, s.productItems.productId))
-    .where(and(eq(s.productItems.courseId, courseId), eq(s.products.type, "course")))
-    .limit(1);
-  return row?.id ?? null;
 }
 
 const isUniqueViolation = (e: unknown) =>
@@ -133,7 +106,7 @@ export type CreateCourseInput = Pick<CourseInput, "slug" | "category" | "level" 
   title: string;
 };
 
-/** A new draft course with its single-course product, not on sale until a price is set. */
+/** A new draft course. Courses have no price of their own: the membership unlocks every published one. */
 export async function createCourse(db: Db, input: CreateCourseInput): Promise<{ ok: true; id: string } | { ok: false; error: "slug-taken" }> {
   try {
     const id = await db.transaction(async (tx) => {
@@ -156,8 +129,6 @@ export async function createCourse(db: Db, input: CreateCourseInput): Promise<{ 
         description: "",
         instructorTitle: "",
       });
-      const [product] = await tx.insert(s.products).values({ type: "course" }).returning({ id: s.products.id });
-      await tx.insert(s.productItems).values({ productId: product.id, courseId: course.id });
       return course.id;
     });
     return { ok: true, id };
@@ -167,7 +138,7 @@ export async function createCourse(db: Db, input: CreateCourseInput): Promise<{ 
   }
 }
 
-/** Save the course form: settings, text per locale and price per market. Returns the old and new slug. */
+/** Save the course form: settings and text per locale. Returns the old and new slug. */
 export async function updateCourse(
   db: Db,
   courseId: string,
@@ -206,45 +177,12 @@ export async function updateCourse(
           .onConflictDoUpdate({ target: [s.courseTranslations.courseId, s.courseTranslations.locale], set: { ...text, updatedAt: now } });
       }
 
-      let productId = await courseProductId(tx, courseId);
-      if (!productId) {
-        [{ id: productId }] = await tx.insert(s.products).values({ type: "course" }).returning({ id: s.products.id });
-        await tx.insert(s.productItems).values({ productId, courseId });
-      }
-      for (const price of input.prices) await setPrice(tx, productId, price);
 
       return { ok: true as const, slugs: [...new Set([before.slug, input.slug])] };
     });
   } catch (e) {
     if (isUniqueViolation(e)) return { ok: false, error: "slug-taken" };
     throw e;
-  }
-}
-
-/**
- * Orders keep a reference to the price they were bought at, so a changed price
- * is a new row and the old one is only deactivated, never edited.
- */
-async function setPrice(tx: Tx, productId: string, p: CourseInput["prices"][number]) {
-  const [current] = await tx
-    .select()
-    .from(s.prices)
-    .where(and(eq(s.prices.productId, productId), eq(s.prices.market, p.market), eq(s.prices.active, true)));
-  const unchanged = current
-    ? current.amountMinor === p.amountMinor && current.compareAtMinor === p.compareAtMinor && current.currency === p.currency
-    : p.amountMinor === null;
-  if (unchanged) return;
-  if (current) {
-    await tx.update(s.prices).set({ active: false, updatedAt: new Date() }).where(eq(s.prices.id, current.id));
-  }
-  if (p.amountMinor !== null) {
-    await tx.insert(s.prices).values({
-      productId,
-      market: p.market,
-      currency: p.currency,
-      amountMinor: p.amountMinor,
-      compareAtMinor: p.compareAtMinor,
-    });
   }
 }
 
