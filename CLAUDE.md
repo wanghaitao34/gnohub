@@ -79,7 +79,7 @@ Next.js 16（`src/proxy.ts`，原 middleware）+ TypeScript + Tailwind 4 + next-
 - **Cloudflare Stream**（Starter 套餐，5 美元/月）。播放用签名令牌：服务端用签名密钥本地签发短期令牌（`src/server/video/`），前端嵌 Cloudflare 默认 iframe 播放器。课时通过 `video_assets` 表关联 Stream 视频 uid。
 - 上传视频/字幕靠 HT Mac 上的 Cloudflare API 令牌（只有 Stream 权限），文件在 iCloud「ChatGPT Work/cloudflare-token.txt」；签名密钥备份在 iCloud「ChatGPT Work/gnohub-stream/」。云端容器连不上 Cloudflare API，上传要在 HT 的 Mac 上跑。
 - **新课上线流程**：在 Mac 上传视频和中文字幕到 Stream → 写一个数据 migration 写入课程、章节、课时和视频 uid → 提 PR → CI 通过后合并（合并即上线）。
-- 已上线：「AI 素养课」（17 节）、「Microsoft Copilot 办公实战」（16 节）。
+- 已上线：「AI 素养课」（17 节）、「Microsoft Copilot 办公实战」（16 节）、「用 AI 高效制作 PPT」（14 节）、「Codex 基础知识」（24 节）、「WorkBuddy 基础知识」（22 节）。Stream 上的中文字幕每条 cue 都带 `line:78%`（上移，不挡进度条），新课照做；Mac 上的上传脚本是 iCloud「ChatGPT Work/gnohub-stream/upload-courses.mjs」。
 
 ## 收费
 
